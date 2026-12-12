@@ -64,6 +64,8 @@ header h1{font-size:20px;margin:0;display:flex;align-items:center;gap:8px}
 .acts{display:flex;gap:8px;margin-top:10px}
 .acts button{flex:1;border:0;border-radius:12px;padding:12px;font-weight:700;font-size:16px;min-height:50px;color:#fff;background:var(--acc)}
 .acts .ok{background:var(--ok)}.acts .blue{background:#3b82f6}.acts .pur{background:#8b5cf6}
+.notify{display:block;text-align:center;text-decoration:none;background:#25d366;color:#fff;border-radius:12px;padding:11px;font-weight:700;margin-top:10px;min-height:46px}
+.notify.sent{background:none;color:var(--ok);border:1.5px solid var(--ok)}
 .acts .rej{flex:0 0 auto;background:none;color:var(--bad);border:1.5px solid var(--bad);font-size:14px;padding:10px 14px}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;opacity:0;transition:opacity .3s;z-index:9;pointer-events:none}
 .toast.on{opacity:1}
@@ -158,9 +160,11 @@ else if(s===1)acts=b('','قيد التحضير','ابدأ التحضير')+b("re
 else if(s===2)acts=b('ok','جاهز',isDel?'✓ جاهز للمندوب':'🔔 جاهز (رنّ للعميل)');
 else if(s===3)acts=isDel?b('pur','مع المندوب','🛵 سلّمته للمندوب'):b('blue','تم التسليم','✓ استلمه العميل');
 else if(s===4)acts=b('ok','تم التسليم','✓ تم التوصيل');
+let ntf='';if((s===3&&!isDel)||s===4){const m=s===3?`مرحبًا ${r.name} 👋\nطلبك رقم ${r.no} من سُرى جاهز ✅\nتفضّل استلمه من الكاونتر ☕`:`مرحبًا ${r.name} 👋\nطلبك رقم ${r.no} من سُرى طلع مع المندوب 🛵 وبيوصلك قريب`;
+ntf=`<a class="notify${r._wa?' sent':''}" data-wa="${esc(r.no)}" href="https://wa.me/${wa(r.phone)}?text=${encodeURIComponent(m)}" target="_blank" rel="noopener">${r._wa?'✓ تم إبلاغه، أرسل مرة ثانية':s===3?'📲 بلّغه واتساب إن طلبه جاهز':'📲 بلّغه واتساب إنه بالطريق'}</a>`}
 return `<article class="card s${s}${r._fresh?' fresh':''}"><div class="top"><span class="no">#${esc(r.no)}</span>${tag}${s===0&&cash?'<span class="tag" style="background:#d9a40033">💵 ينتظر الدفع</span>':''}<span class="ago">${ago(r.t)}</span></div>
 <div class="who"><b>${esc(r.name)}</b><a href="tel:${esc(r.phone)}">📞 ${esc(r.phone)}</a>${W}</div>
-<ul class="items">${items}</ul><div class="meta"><span>⏱ ${esc(r.when)}</span><span>💳 ${esc(r.pay)}</span><b>${esc(r.total)} ر.س</b>${s>=5?`<span>· ${esc(r.st)}</span>`:''}</div>${links}${acts?`<div class="acts">${acts}</div>`:''}</article>`}
+<ul class="items">${items}</ul><div class="meta"><span>⏱ ${esc(r.when)}</span><span>💳 ${esc(r.pay)}</span><b>${esc(r.total)} ر.س</b>${s>=5?`<span>· ${esc(r.st)}</span>`:''}</div>${links}${ntf}${acts?`<div class="acts">${acts}</div>`:''}</article>`}
 function col(t,list){return `<section class="col"><h2>${t} <span>${list.length}</span></h2><div class="list">${list.length?list.map(card).join(''):'<p class="empty">ما فيه طلبات</p>'}</div></section>`}
 function draw(){const by=i=>rows.filter(r=>r.st===ST[i]).sort((a,b)=>a.t-b.t);
 const today=rows.filter(r=>new Date(r.t).toDateString()===new Date().toDateString()&&r.st!==ST[6]);
@@ -168,7 +172,7 @@ $('stats').innerHTML=`<div>طلبات اليوم<b>${today.length}</b></div><div
 const n=by(0).length+by(1).length;document.title=n?`(${n}) طلبات جديدة · سُرى`:'شاشة الكاشير · سُرى';
 $('cols').innerHTML=view==='a'?col('🆕 جديدة',[...by(0),...by(1)])+col('👨‍🍳 قيد التحضير',by(2))+col('✅ جاهزة',[...by(3),...by(4)]):col('المنتهية',rows.filter(r=>r.st===ST[5]||r.st===ST[6]).sort((a,b)=>b.t-a.t).slice(0,40))}
 
-$('cols').onclick=e=>{const b=e.target.closest('button[data-st]');if(!b)return;if(b.dataset.st==='ملغي'&&!confirm(`متأكد تبي تلغي الطلب ${b.dataset.no}؟`))return;setSt(b.dataset.no,b.dataset.st)};
+$('cols').onclick=e=>{const a=e.target.closest('a[data-wa]');if(a){const r=rows.find(x=>String(x.no)===a.dataset.wa);if(r){r._wa=1;setTimeout(draw,300)}return}const b=e.target.closest('button[data-st]');if(!b)return;if(b.dataset.st==='ملغي'&&!confirm(`متأكد تبي تلغي الطلب ${b.dataset.no}؟`))return;setSt(b.dataset.no,b.dataset.st)};
 $('snd').onclick=()=>{sound=!sound;$('snd').setAttribute('aria-pressed',sound);$('snd').textContent=sound?'🔔 الصوت':'🔕 الصوت';if(sound)beep(1)};
 $('tabA').onclick=()=>{view='a';$('tabA').setAttribute('aria-pressed',true);$('tabD').setAttribute('aria-pressed',false);draw()};
 $('tabD').onclick=()=>{view='d';$('tabD').setAttribute('aria-pressed',true);$('tabA').setAttribute('aria-pressed',false);draw()};
