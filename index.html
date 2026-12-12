@@ -316,7 +316,7 @@ textarea.note{width:100%;min-height:70px;border:1.5px solid var(--line);border-r
 <button type="button" class="back" id="back" data-t="back">→ رجوع للسلة</button>
 <label class="fl"><span data-t="name">الاسم</span><input id="fname" autocomplete="name" required></label>
 <label class="fl"><span data-t="phone">رقم الجوال</span><input id="fphone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="05xxxxxxxx" required></label>
-<div class="opt"><h4 data-t="otype">طريقة الاستلام</h4><div class="chips" id="otype"></div></div>
+<div class="opt" id="otWrap"><h4 data-t="otype">طريقة الاستلام</h4><div class="chips" id="otype"></div></div>
 <div class="del" id="addrWrap" hidden>
 <h4 data-t="d_h">وين نوصّل طلبك؟</h4>
 <p class="hint" data-t="d_hint">اضغط على الخريطة أو اسحب الدبوس لباب بيتك بالضبط.</p>
@@ -390,6 +390,8 @@ const cur$=()=>w('ر.س','SAR');
 function addr0(){return [$('fdist').value.trim(),$('fstreet').value.trim(),$('fbldg').value.trim()&&'مبنى '+$('fbldg').value.trim(),$('fland').value.trim()].filter(Boolean).join('، ')}
 const OT=[['استلام من الكافيه','Pickup'],['على الطاولة','Dine-in'],['توصيل','Delivery']];
 const WH=[['بأسرع وقت','ASAP'],['بعد ١٥ دقيقة','In 15 min'],['بعد ٣٠ دقيقة','In 30 min']];
+const PYT=[['Apple Pay','Apple Pay'],['كاش عند الكاشير','Cash at the cashier'],['شبكة عند الكاشير','Card at the cashier'],['شبكة على طاولتي (يجيني الموظف)','Card at my table (staff comes to you)']];
+const PYL=()=>TBL&&ck.ot===1?PYT:PY;
 const PY=[['كاش عند الاستلام','Cash on pickup'],['مدى عند الاستلام','Mada on pickup'],['Apple Pay','Apple Pay']];
 let ck={ot:0,wh:0,py:1,ds:0,ho:0};
 // موقع الكافيه على الخريطة (غيّره لإحداثيات الكافيه الحقيقية)
@@ -522,7 +524,7 @@ $('go').onclick=commit;
 $('lines').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=b.dataset.p,m=b.dataset.m;const l=lines[p??m];if(!l)return;if(p!==undefined)l.q++;else{l.q--;if(l.q<1)lines.splice(m,1)}sync(l.i);render()};
 function step(n){for(const k of [1,2,3])$('step'+k).hidden=k!==n;$('ct').hidden=n===3}
 function chips(id,arr,key){$(id).innerHTML=arr.map((v,j)=>id==='otype'&&TBL&&j===2?'':`<button type="button" data-j="${j}" aria-pressed="${ck[key]===j}">${w(...v)}</button>`).join('');$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;ck[key]=+b.dataset.j;chips(id,arr,key);$('addrWrap').hidden=ck.ot!==2;$('tableWrap').hidden=ck.ot!==1;$('whenWrap').hidden=ck.ot===1;if(ck.ot===1)ck.wh=0;if(ck.ot===2){initMap();delInfo()}else updConfirm()}}
-function form(){chips('otype',OT,'ot');chips('when',WH,'wh');chips('pay',PY,'py');chips('dhand',HO,'ho');$('addrWrap').hidden=ck.ot!==2;$('tableWrap').hidden=ck.ot!==1;$('whenWrap').hidden=ck.ot===1;if(ck.ot===1)ck.wh=0;if(ck.ot===2){initMap();delInfo()}else updConfirm()}
+function form(){chips('otype',OT,'ot');chips('when',WH,'wh');chips('pay',PYL(),'py');chips('dhand',HO,'ho');$('addrWrap').hidden=ck.ot!==2;$('tableWrap').hidden=ck.ot!==1;$('whenWrap').hidden=ck.ot===1;if(ck.ot===1)ck.wh=0;if(ck.ot===2){initMap();delInfo()}else updConfirm()}
 $('dspeed').onclick=e=>{const b=e.target.closest('button');if(!b)return;ck.ds=+b.dataset.j;delInfo()};
 $('locBtn').onclick=()=>{const m=$('locMsg');if(!navigator.geolocation){m.textContent=w('جهازك ما يدعم تحديد الموقع، اختره من الخريطة','Location is not supported, tap the map');return}
 m.textContent=w('جاري تحديد موقعك…','Finding you…');navigator.geolocation.getCurrentPosition(p=>{initMap().then(()=>{if(!map)return;const ll=window.L.latLng(p.coords.latitude,p.coords.longitude);setDest(ll);map.setView(ll,17);m.textContent=w('✓ تأكد إن الدبوس على بابك','✓ Check the pin is at your door')})},()=>{m.textContent=w('ما قدرنا نحدد موقعك، اختره من الخريطة','We could not find you, tap the map')},{enableHighAccuracy:true,timeout:10000})};
@@ -559,13 +561,13 @@ let sum=0;const rows=lines.map(l=>{sum+=unit(l)*l.q;return [`${w(...menu[l.i].n)
 const eta=ck.ot===2?dc.t||40:[10,15,30][ck.wh],fee=dc.fee||0,tot=sum+fee;
 const addr=ck.ot===2?[$('fdist').value.trim(),$('fstreet').value.trim(),$('fbldg').value.trim()&&w('مبنى ','Bldg ')+$('fbldg').value.trim(),$('fland').value.trim()].filter(Boolean).join('، '):'';
 rows.push([w(...T.otype),w(...OT[ck.ot])+(ck.ot===2?' · '+w(...DS[ck.ds]):'')]);if(ck.ot===2)rows.push([w(...T.addr3),addr],[w(...T.d_hand),w(...HO[ck.ho])],[w(...T.d_fee),fee?`${fee} ${cur$()}`:w('مجاني','Free')]);
-rows.push([w(...T.pay),w(...PY[ck.py])],[w(...T.eta),`${eta} ${w(...T.min)}`],[w(...T.total),`${tot} ${cur$()}`]);
+rows.push([w(...T.pay),w(...PYL()[ck.py])],[w(...T.eta),`${eta} ${w(...T.min)}`],[w(...T.total),`${tot} ${cur$()}`]);
 const R=$('rcpt');R.textContent='';for(const [a,b] of rows){const d=document.createElement('div');const x=document.createElement('span');x.textContent=a;const y=document.createElement('b');y.textContent=b;d.append(x,y);R.append(d)}
 const st=ck.ot===2?[T.s1,T.s2,T.s4,T.s5]:[T.s1,T.s2,T.s3];$('track').innerHTML=st.map((s,j)=>`<li id="tr${j}"><i>${j+1}</i><span>${w(...s)}</span></li>`).join('');
 ord={no,ph:ph.slice(-4),del:ck.ot===2,tbl:ck.ot===1,pager:ck.ot!==2,steps:st};lastIdx=-1;stopRing();$('pagerCard').hidden=!ord.pager;$('demoP').hidden=false;if(ord.pager)wake();
 step(3);tk.forEach(clearTimeout);tk=[];st.forEach((_,j)=>tk.push(setTimeout(()=>showStep(j),[300,3500,8000,13000][j])));startTrack();
 if(ORDER_URL){const items=lines.map(l=>{const s=summary(l,0);return `${menu[l.i].n[0]} × ${l.q}${s?` (${s})`:''}`}).join(' | ');
-fetch(ORDER_URL,{method:'POST',mode:'no-cors',body:JSON.stringify({no,name:nm,phone:ph,items,type:OT[ck.ot][0]+(ck.ot===2?' - '+DS[ck.ds][0]:''),place:ck.ot===2?[addr0(),'التسليم: '+HO[ck.ho][0],$('fdrv').value.trim()&&'للمندوب: '+$('fdrv').value.trim(),dc.d!=null&&dc.d.toFixed(1)+' كم','رسوم التوصيل: '+fee,dest&&`https://maps.google.com/?q=${dest[0]},${dest[1]}`].filter(Boolean).join(' | '):ck.ot===1?'طاولة '+$('ftable').value.trim():'',when:WH[ck.wh][0],pay:PY[ck.py][0],total:tot})}).catch(()=>{})}
+fetch(ORDER_URL,{method:'POST',mode:'no-cors',body:JSON.stringify({no,name:nm,phone:ph,items,type:OT[ck.ot][0]+(ck.ot===2?' - '+DS[ck.ds][0]:''),place:ck.ot===2?[addr0(),'التسليم: '+HO[ck.ho][0],$('fdrv').value.trim()&&'للمندوب: '+$('fdrv').value.trim(),dc.d!=null&&dc.d.toFixed(1)+' كم','رسوم التوصيل: '+fee,dest&&`https://maps.google.com/?q=${dest[0]},${dest[1]}`].filter(Boolean).join(' | '):ck.ot===1?'طاولة '+$('ftable').value.trim():'',when:WH[ck.wh][0],pay:PYL()[ck.py][0],total:tot})}).catch(()=>{})}
 lines=[];menu.forEach((_,i)=>sync(i));render()};
 $('again').onclick=()=>{tk.forEach(clearTimeout);clearInterval(trackT);stopRing();ord=null;$('sheet').classList.remove('on');step(1);$('step2').reset()};
 $('fbar').onclick=()=>{step(1);$('sheet').classList.add('on')};
@@ -573,7 +575,7 @@ $('openCart').onclick=()=>{step(1);$('sheet').classList.add('on')};
 $('closeCart').onclick=()=>$('sheet').classList.remove('on');
 $('closeCust').onclick=()=>$('cust').classList.remove('on');
 for(const id of ['sheet','cust'])$(id).onclick=e=>{if(e.target.id===id)$(id).classList.remove('on')};
-if(TBL){ck.ot=1;$('ftable').value=$('ftable').defaultValue=TBL;$('ftable').readOnly=true;$('tblN').textContent=TBL;$('tblbar').hidden=false}
+if(TBL){ck.ot=1;ck.py=0;$('otWrap').hidden=true;$('ftable').value=$('ftable').defaultValue=TBL;$('ftable').readOnly=true;$('tblN').textContent=TBL;$('tblbar').hidden=false}
 lang();
 }
 </script>
