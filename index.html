@@ -390,7 +390,7 @@ const cur$=()=>w('ر.س','SAR');
 function addr0(){return [$('fdist').value.trim(),$('fstreet').value.trim(),$('fbldg').value.trim()&&'مبنى '+$('fbldg').value.trim(),$('fland').value.trim()].filter(Boolean).join('، ')}
 const OT=[['استلام من الكافيه','Pickup'],['على الطاولة','Dine-in'],['توصيل','Delivery']];
 const WH=[['بأسرع وقت','ASAP'],['بعد ١٥ دقيقة','In 15 min'],['بعد ٣٠ دقيقة','In 30 min']];
-const PYT=[['Apple Pay','Apple Pay'],['كاش عند الكاشير','Cash at the cashier'],['شبكة عند الكاشير','Card at the cashier'],['شبكة على طاولتي (يجيني الموظف)','Card at my table (staff comes to you)']];
+const PYT=[['Apple Pay','Apple Pay'],['عند الكاشير (كاش أو شبكة)','At the cashier (cash or card)']];
 const PYL=()=>TBL&&ck.ot===1?PYT:PY;
 const PY=[['كاش عند الاستلام','Cash on pickup'],['مدى عند الاستلام','Mada on pickup'],['Apple Pay','Apple Pay']];
 let ck={ot:0,wh:0,py:1,ds:0,ho:0};
