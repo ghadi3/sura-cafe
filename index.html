@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>كافيه سُرى</title>
+<meta name="claude:search" content="موقع تعريفي تجريبي لكافيه عربي باسم سرى، فيه منيو مقسم بالأقسام، تخصيص كل مشروب (السكر والثلج والحرارة والكافيين والحليب) مع ملاحظات، وسلة طلب متحركة مع إتمام الطلب داخل الموقع (الاسم، الجوال، طريقة الاستلام، الوقت، الدفع) وشاشة تتبع الطلب، وواتساب للدعم والشكاوى، أوقات الدوام والعنوان. تصميم بألوان القهوة الداكنة مع رسم فنجان ودلة. نموذج موقع مطعم أو كافيه بالعربي والإنجليزي مع زر تبديل اللغة، يصلح لمعرض أعمال.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7efe4,#1c120c);--ink:light-dark(#2a1a12,#f3e6d6);--deep:#2a1a12;--soft:light-dark(#ead9c4,#2c1e15);--acc:#e8603c;--line:light-dark(#dcc6ad,#3d2b1f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-mode=light]{color-scheme:light!important}:root[data-mode=dark]{color-scheme:dark!important}
+body{transition:background .3s,color .3s}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Readex Pro",Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0}
+.band{padding-block:clamp(32px,5vw,72px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin-inline:auto}
+button{font:inherit;cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:var(--deep);color:#f3e6d6}
+nav .wrap{display:flex;align-items:center;gap:20px;padding:12px max(5vw,16px);flex-wrap:wrap}
+nav b{font-size:22px;margin-inline-end:auto}
+nav .wrap{gap:10px}
+nav a{text-decoration:none;opacity:.85}
+nav a:hover{opacity:1}
+.lang{background:transparent;color:#f3e6d6;border:1.5px solid #f3e6d666;border-radius:999px;padding:8px 14px;min-height:44px;font-weight:700;font-size:15px}
+.lang:hover{background:#f3e6d61a}
+.lang.bump{animation:pop .4s}
+#mode{width:44px;padding:0;display:grid;place-items:center}
+#mode svg{width:20px;height:20px}
+#mode .sun{display:none}
+:root[data-mode=dark] #mode .sun{display:block}:root[data-mode=dark] #mode .moon{display:none}
+.cartbtn{position:relative;background:var(--acc);color:#fff;border:0;border-radius:999px;padding:10px 18px;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:600}
+.cartbtn svg{width:22px;height:22px}
+#count{position:absolute;top:-6px;inset-inline-start:-6px;background:#fff;color:var(--acc);border-radius:999px;min-width:22px;height:22px;font-size:13px;font-weight:700;display:grid;place-items:center;padding:0 5px;box-shadow:0 2px 6px #0004;transform:scale(0);transition:transform .25s}
+#count.has{transform:scale(1)}
+@keyframes shake{0%,100%{transform:rotate(0)}20%{transform:rotate(-12deg) scale(1.12)}40%{transform:rotate(10deg) scale(1.12)}60%{transform:rotate(-6deg)}80%{transform:rotate(4deg)}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.6)}100%{transform:scale(1)}}
+@keyframes ring{0%{box-shadow:0 0 0 0 #e8603caa}100%{box-shadow:0 0 0 16px #e8603c00}}
+.cartbtn.bump{animation:shake .6s,ring .8s}
+#count.bump{animation:pop .45s}
+button{transition:transform .15s,background .2s,box-shadow .2s}
+button:active{transform:scale(.92)}
+@media(max-width:560px){nav .links{display:none}}
+</style>
+<nav><div class="wrap">
+<b data-t="brand">سُرى</b>
+<span class="links"><a href="#menu" data-t="nav_menu">المنيو</a>&nbsp;&nbsp;&nbsp;<a href="#visit" data-t="nav_visit">زورونا</a></span>
+<button class="lang" id="mode" aria-label="الوضع الليلي"><svg class="moon" viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+<button class="lang" id="lang">EN</button>
+<button class="cartbtn" id="openCart" aria-label="افتح الطلب"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span data-t="cart">طلبك</span><span id="count">0</span></button>
+</div></nav>
+
+<style>
+.hero{background:var(--deep);color:#f3e6d6;padding-top:8px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;align-items:center}
+.hero h1{font-size:clamp(36px,6vw,58px);font-weight:700}
+.hero p{font-size:18px;max-width:30em;opacity:.85}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+.cta a{padding:13px 24px;border-radius:999px;text-decoration:none;font-weight:600;min-height:44px}
+.c1{background:var(--acc);color:#fff}.c2{border:1.5px solid #f3e6d6aa}
+.hero svg{width:100%;height:auto;display:block}
+@media(max-width:760px){.hero .wrap{grid-template-columns:1fr}.hero svg{max-height:300px}}
+@keyframes rise{0%{transform:translateY(8px);opacity:0}50%{opacity:.7}100%{transform:translateY(-22px);opacity:0}}
+.steam path{animation:rise 3.2s ease-in-out infinite}
+.steam path:nth-child(2){animation-delay:1s}.steam path:nth-child(3){animation-delay:2s}
+</style>
+<header class="hero band"><div class="wrap">
+<div>
+<h1 data-t="h1">قهوة مختصة وحلا بيتي في قلب الحي</h1>
+<p data-t="hp">نحمّص البن عندنا كل أسبوع، ونقدم القهوة السعودية والمختصة مع حلويات طازجة كل صباح.</p>
+<div class="cta"><a class="c1" href="#menu" data-t="c1">شوف المنيو</a><a class="c2" href="#visit" data-t="c2">موقعنا وأوقاتنا</a></div>
+</div>
+<svg viewBox="0 0 520 400" role="img" aria-label="رسم دلة قهوة وفنجان على طاولة">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a2c1d"/><stop offset="1" stop-color="#2a1a12"/></linearGradient>
+<linearGradient id="brass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f2c46b"/><stop offset="1" stop-color="#b9822e"/></linearGradient>
+<linearGradient id="cup" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fffaf2"/><stop offset="1" stop-color="#e6d6c2"/></linearGradient>
+</defs>
+<circle cx="300" cy="190" r="170" fill="url(#sky)"/>
+<circle cx="300" cy="190" r="120" fill="#e8603c" opacity=".18"/>
+<rect x="20" y="320" width="480" height="18" rx="9" fill="#8a5a3b"/>
+<ellipse cx="260" cy="342" rx="230" ry="10" fill="#000" opacity=".25"/>
+<!-- dallah -->
+<ellipse cx="180" cy="318" rx="70" ry="8" fill="#000" opacity=".3"/>
+<path d="M120 315 Q110 250 140 210 L150 175 Q180 160 210 175 L220 210 Q250 250 240 315 Z" fill="url(#brass)"/>
+<path d="M185 175 L210 175 L220 210 Q250 250 240 315 L200 315 Q215 250 195 205 Z" fill="#9b6a24" opacity=".45"/>
+<path d="M140 210 Q100 190 70 150 L60 140 L78 142 Q105 175 148 195 Z" fill="url(#brass)"/>
+<path d="M232 230 Q275 225 272 270 Q268 300 236 300" fill="none" stroke="#b9822e" stroke-width="10" stroke-linecap="round"/>
+<path d="M150 175 Q180 140 210 175" fill="#d9a54b"/>
+<circle cx="180" cy="140" r="9" fill="#f2c46b"/>
+<path d="M128 290 Q180 300 236 290" stroke="#fff3" stroke-width="5" fill="none"/>
+<!-- cup -->
+<ellipse cx="375" cy="320" rx="62" ry="7" fill="#000" opacity=".3"/>
+<path d="M325 255 L425 255 Q420 312 375 316 Q330 312 325 255 Z" fill="url(#cup)"/>
+<ellipse cx="375" cy="255" rx="50" ry="10" fill="#5a3320"/>
+<ellipse cx="368" cy="253" rx="22" ry="4" fill="#c98a5a" opacity=".6"/>
+<path d="M425 266 Q452 268 448 288 Q444 302 418 300" fill="none" stroke="#e6d6c2" stroke-width="8"/>
+<g class="steam" fill="none" stroke="#f3e6d6" stroke-width="5" stroke-linecap="round" opacity=".6">
+<path d="M355 235 q-12 -18 0 -36 q12 -18 0 -36"/><path d="M378 235 q-12 -18 0 -36 q12 -18 0 -36"/><path d="M401 235 q-12 -18 0 -36 q12 -18 0 -36"/>
+</g>
+<!-- beans -->
+<g fill="#5a3320"><ellipse cx="290" cy="312" rx="9" ry="6" transform="rotate(-20 290 312)"/><ellipse cx="270" cy="316" rx="9" ry="6" transform="rotate(25 270 316)"/><ellipse cx="465" cy="314" rx="9" ry="6"/></g>
+</svg>
+</div></header>
+
+<style>
+#menu h2,#visit h2{font-size:clamp(30px,4.5vw,44px);margin-bottom:8px}
+.note{font-size:13px;opacity:.65;margin:0 0 20px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:22px}
+.tabs button{flex:none;border:1.5px solid var(--line);background:none;color:var(--ink);border-radius:999px;padding:10px 20px;min-height:44px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:16px}
+.item{background:var(--soft);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:6px}
+.item h3{font-size:19px}
+.item p{margin:0;font-size:15px;opacity:.75;flex:1}
+.row{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+.price{font-size:20px;font-weight:700}
+.price small{font-size:13px;font-weight:400}
+.pic{border-radius:14px;height:150px;display:grid;place-items:center;margin:-4px -4px 8px;position:relative;overflow:hidden}
+.pic svg{height:130px;width:auto;transition:transform .35s}
+.item:hover .pic svg{transform:scale(1.08) rotate(-3deg)}
+:root[data-mode=dark] .pic{filter:brightness(.85)}
+#cpic .pic{height:170px;margin:4px 0 14px}
+#cpic .pic svg{height:150px}
+.item .tag{position:relative;margin-top:-30px;margin-inline-start:6px;z-index:1}
+.item{transition:transform .2s,box-shadow .2s;border:2px solid transparent}
+.item:hover{transform:translateY(-3px);box-shadow:0 10px 24px #2a1a1222}
+.item.in{border-color:var(--acc)}
+@keyframes flash{0%{box-shadow:0 0 0 0 #e8603c88}100%{box-shadow:0 0 0 14px #e8603c00}}
+.item.flash{animation:flash .6s}
+.add{background:var(--acc);color:#fff;border:0;border-radius:12px;min-width:44px;height:44px;font-size:16px;font-weight:600;padding:0 14px;display:flex;align-items:center;gap:6px}
+.add:hover{transform:scale(1.06);box-shadow:0 6px 14px #e8603c55}
+.add b{font-size:22px;line-height:1}
+.step{display:flex;align-items:center;gap:4px;background:var(--acc);border-radius:12px;padding:3px;color:#fff}
+.step button{width:38px;height:38px;border:0;border-radius:9px;background:#ffffff26;color:#fff;font-size:22px;line-height:1}
+.step button:hover{background:#ffffff40}
+.step b{min-width:26px;text-align:center;font-size:18px}
+.step b.bump{animation:pop .4s;display:inline-block}
+.fly{position:fixed;z-index:20;width:22px;height:22px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px #fff,0 4px 12px #0005;pointer-events:none}
+.tag{align-self:flex-start;font-size:13px;background:var(--acc);color:#fff;border-radius:6px;padding:1px 8px}
+</style>
+<section id="menu" class="band"><div class="wrap">
+<h2 data-t="menu_h">المنيو</h2>
+<p class="note" data-t="note">الأسماء والأسعار والأرقام في هذا الموقع تجريبية للعرض.</p>
+<div class="tabs" id="tabs"></div>
+<div class="grid" id="grid"></div>
+</div></section>
+
+<style>
+#visit{background:var(--soft)}
+.vis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:28px}
+.hours div{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}
+.hours b{font-weight:600}
+.big{font-size:clamp(22px,3vw,28px);font-weight:700;margin:6px 0 14px}
+.sup{margin-top:18px;background:var(--bg);border-radius:16px;padding:16px}
+.sup p{margin:4px 0 12px;opacity:.75;font-size:15px}
+.supb{display:flex;flex-wrap:wrap;gap:8px}
+.wa.alt{background:none;color:#1f9d55;border:1.5px solid #1f9d55}
+.help{display:block;text-align:center;color:#1f9d55;font-weight:600;margin:0 0 12px;text-decoration:underline}
+.wa{display:inline-block;background:#1f9d55;color:#fff;text-decoration:none;padding:13px 24px;border-radius:999px;font-weight:600}
+</style>
+<section id="visit" class="band"><div class="wrap">
+<h2 data-t="visit_h">زورونا</h2>
+<div class="vis">
+<div class="hours">
+<div><b data-t="d1">السبت – الخميس</b><span data-t="t1">6:00 ص – 12:00 م</span></div>
+<div><b data-t="d2">الجمعة</b><span data-t="t2">4:00 م – 1:00 ص</span></div>
+<div><b data-t="d3">التوصيل</b><span data-t="t3">عن طريق التطبيقات وواتساب</span></div>
+</div>
+<div>
+<span data-t="addr_l">العنوان</span>
+<p class="big" data-t="addr">حي النسيم، شارع الأمير سلطان</p>
+<span data-t="order_l">للتواصل والحجز</span>
+<p class="big" dir="ltr" style="text-align:right">0555 000 000</p>
+<div class="sup"><b data-t="sup_h">الدعم عبر واتساب</b><p data-t="sup_p">للاستفسارات والاقتراحات والشكاوى. الطلبات تتم من المنيو مباشرة.</p>
+<div class="supb"><a class="wa" id="wa1" target="_blank" rel="noopener" data-t="w1">استفسار</a><a class="wa alt" id="wa2" target="_blank" rel="noopener" data-t="w2">اقتراح</a><a class="wa alt" id="wa3" target="_blank" rel="noopener" data-t="w3">شكوى</a></div></div>
+</div>
+</div>
+</div></section>
+
+<style>
+footer{background:var(--deep);color:#f3e6d6;text-align:center;font-size:14px;padding-bottom:100px!important}
+footer p{margin:4px 0;opacity:.75}
+</style>
+<footer class="band"><b style="font-size:22px" data-t="brand">سُرى</b><p data-t="f1">قهوة مختصة وحلا بيتي</p><p data-t="f2">© 2026 جميع الحقوق محفوظة</p></footer>
+
+<style>
+.sheet{position:fixed;inset:0;background:#0008;display:none;align-items:flex-end;justify-content:center;z-index:9}
+.sheet.on{display:flex}
+.panel{background:var(--bg);color:var(--ink);width:min(560px,100%);max-height:85vh;overflow:auto;border-radius:22px 22px 0 0;padding:22px max(5vw,16px)}
+.panel h3{font-size:24px;margin-bottom:12px}
+.line{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.line span{flex:1}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:44px;height:44px;border-radius:10px;border:1.5px solid var(--line);background:none;color:var(--ink);font-size:20px}
+.tot{display:flex;justify-content:space-between;font-size:20px;font-weight:700;margin:16px 0}
+.send{display:block;text-align:center;background:#1f9d55;color:#fff;text-decoration:none;padding:15px;border-radius:14px;font-weight:600}
+.send[aria-disabled=true]{opacity:.4;pointer-events:none}
+.close{background:none;border:0;color:var(--ink);float:inline-end;font-size:28px;width:44px;height:44px}
+.fbar{position:fixed;inset-inline:12px;bottom:12px;z-index:8;max-width:560px;margin-inline:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--deep);color:#fff;border:0;border-radius:18px;padding:12px 14px 12px 18px;box-shadow:0 12px 30px #0006;transform:translateY(140%);transition:transform .35s cubic-bezier(.2,1.4,.4,1);font:inherit;cursor:pointer;width:auto}
+.fbar.show{transform:translateY(0)}
+.fbar:active{transform:scale(.97)}
+.fbar .l{display:flex;align-items:center;gap:10px;font-weight:600}
+.fbar .n{background:var(--acc);border-radius:10px;min-width:34px;height:34px;display:grid;place-items:center;font-weight:700}
+.fbar .r{background:var(--acc);border-radius:12px;padding:9px 14px;font-weight:700}
+.fbar.bump{animation:shake .5s}
+.toast{position:fixed;top:76px;inset-inline:0;margin-inline:auto;width:max-content;max-width:90vw;z-index:15;background:#1f9d55;color:#fff;padding:10px 18px;border-radius:999px;font-weight:600;box-shadow:0 8px 20px #0004;opacity:0;transform:translateY(-12px);transition:opacity .25s,transform .25s;pointer-events:none}
+.toast.on{opacity:1;transform:translateY(0)}
+</style>
+<button class="fbar" id="fbar" aria-label="اعرض طلبك"><span class="l"><span class="n" id="fn">0</span><span data-t="view">اعرض طلبك</span></span><span class="r" id="ft">0 ر.س</span></button>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<style>
+.fl{display:block;margin:12px 0}
+.fl span{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
+.fl input{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:16px;background:var(--bg);color:var(--ink)}
+.fl input:focus{border-color:var(--acc);outline:none;box-shadow:0 0 0 3px #e8603c33}
+.fl input.bad{border-color:#d33;animation:shake .4s}
+.back{background:none;border:0;color:var(--acc);font:inherit;font-weight:600;padding:6px 0;min-height:40px}
+:root[dir=ltr] .back{transform:scaleX(1)}
+.err{color:#d33;font-weight:600;min-height:1.2em;margin:8px 0}
+.done{display:grid;place-items:center;margin:8px 0}
+.done svg{width:84px;height:84px}
+.done circle{fill:none;stroke:#1f9d55;stroke-width:3;stroke-dasharray:151;stroke-dashoffset:151;animation:draw .6s forwards}
+.done path{fill:none;stroke:#1f9d55;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:draw .4s .5s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.dh{text-align:center;font-size:26px}
+.dn{text-align:center;margin:4px 0 16px}
+.dn b{color:var(--acc);font-size:20px;direction:ltr;display:inline-block}
+.track{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:10px}
+.track li{display:flex;align-items:center;gap:12px;opacity:.45;transition:opacity .4s}
+.track li i{width:30px;height:30px;border-radius:50%;border:2.5px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:14px;flex:none;transition:all .4s}
+.track li.on{opacity:1}
+.track li.on i{background:var(--acc);border-color:var(--acc);color:#fff}
+.track li.now i{animation:ring 1.2s infinite}
+.track small{display:block;opacity:.7}
+.rcpt{background:var(--soft);border-radius:14px;padding:12px 14px;font-size:15px;margin-bottom:12px}
+.rcpt div{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+.demo{font-size:13px;opacity:.7;margin:0 0 14px}
+.opt h4{margin:14px 0 8px;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border:1.5px solid var(--line);background:none;color:var(--ink);border-radius:999px;padding:8px 16px;min-height:40px;font-size:15px}
+.chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.chips.big{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr))}
+.chips.big button{border-radius:14px;text-align:start;padding:10px 12px;display:flex;flex-direction:column;gap:3px}
+.chips button span{font-weight:600}
+.chips button em{font-style:normal;font-size:12px;opacity:.8;font-weight:400}
+.chips button small{font-size:12.5px;opacity:.75;line-height:1.35}
+textarea.note{width:100%;min-height:70px;border:1.5px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-size:16px;background:var(--bg);color:var(--ink);resize:vertical}
+.cqty{display:flex;align-items:center;gap:10px;margin:16px 0}
+.cqty button{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:none;color:var(--ink);font-size:22px}
+.cqty b{font-size:20px;min-width:24px;text-align:center}
+.go:disabled{opacity:.4}
+.go{width:100%;background:var(--acc);color:#fff;border:0;border-radius:14px;padding:15px;font-size:17px;font-weight:700;min-height:52px}
+.line{align-items:flex-start}
+.line .info{flex:1}
+.line small{display:block;opacity:.7;font-size:13px;margin-top:2px}
+.line .lp{font-weight:700;white-space:nowrap}
+.cnt{font-size:13px;color:var(--acc);font-weight:700}
+.sheet .panel{animation:up .3s ease}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+</style>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="ct">
+<div class="panel">
+<button class="close" id="closeCart" aria-label="إغلاق">×</button>
+<h3 id="ct" data-t="cart">طلبك</h3>
+<div id="step1">
+<div id="lines"></div>
+<div class="tot"><span data-t="total">المجموع</span><span id="total">0 ر.س</span></div>
+<button class="go" id="next" data-t="next">متابعة الطلب</button>
+</div>
+<form id="step2" hidden novalidate>
+<button type="button" class="back" id="back" data-t="back">→ رجوع للسلة</button>
+<label class="fl"><span data-t="name">الاسم</span><input id="fname" autocomplete="name" required></label>
+<label class="fl"><span data-t="phone">رقم الجوال</span><input id="fphone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="05xxxxxxxx" required></label>
+<div class="opt"><h4 data-t="otype">طريقة الاستلام</h4><div class="chips" id="otype"></div></div>
+<label class="fl" id="addrWrap" hidden><span data-t="addr2">عنوان التوصيل</span><input id="faddr"></label>
+<label class="fl" id="tableWrap" hidden><span data-t="table">رقم الطاولة</span><input id="ftable" inputmode="numeric"></label>
+<div class="opt"><h4 data-t="when">الوقت</h4><div class="chips" id="when"></div></div>
+<div class="opt"><h4 data-t="pay">الدفع</h4><div class="chips" id="pay"></div></div>
+<p class="err" id="err" role="alert"></p>
+<button class="go" type="submit" id="confirm"></button>
+</form>
+<div id="step3" hidden>
+<div class="done"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27 l7 7 l15 -16"/></svg></div>
+<h3 class="dh" data-t="thanks">وصلنا طلبك!</h3>
+<p class="dn"><span data-t="ono">رقم الطلب</span> <b id="ono"></b></p>
+<ol class="track" id="track"></ol>
+<div class="rcpt" id="rcpt"></div>
+<a class="help" id="help" target="_blank" rel="noopener" data-t="help">عندك ملاحظة على طلبك؟ كلمنا واتساب</a>
+<p class="demo" data-t="demo">نموذج تجريبي: في نسخة الكافيه الحقيقية يوصل الطلب مباشرة على شاشة الكاشير ولوحة الطلبات، وتتحدث حالته لحظة بلحظة.</p>
+<button class="go" id="again" data-t="again">طلب جديد</button>
+</div>
+</div>
+</div>
+<div class="sheet" id="cust" role="dialog" aria-modal="true" aria-labelledby="cn">
+<div class="panel">
+<button class="close" id="closeCust" aria-label="إغلاق">×</button>
+<div id="cpic"></div>
+<h3 id="cn"></h3>
+<p id="cd" style="margin:0;opacity:.7"></p>
+<div id="opts"></div>
+<div class="opt"><h4 data-t="notes">ملاحظات</h4><textarea class="note" id="note" placeholder="مثلًا: بدون كريمة، أو اكتب اسمي على الكوب"></textarea></div>
+<div class="cqty"><button id="cm" aria-label="أنقص">−</button><b id="cq">1</b><button id="cp" aria-label="زد">+</button></div>
+<button class="go" id="go" data-t="go">أضف للطلب</button>
+</div>
+</div>
+
+<script>
+{
+const WA='966555000000';
+// رابط سكربت قوقل لاستقبال الطلبات. إذا كان فاضي، الموقع يشتغل كنموذج تجريبي
+const ORDER_URL='';
+let L=0;try{L=localStorage.getItem('sura-lang')==='en'?1:0}catch(e){}
+const w=(a,e)=>L?e:a;
+const T={
+nav_menu:['المنيو','Menu'],nav_visit:['زورونا','Visit us'],cart:['طلبك','Your order'],
+h1:['قهوة مختصة وحلا بيتي في قلب الحي','Specialty coffee and homemade sweets in the heart of the neighborhood'],
+hp:['نحمّص البن عندنا كل أسبوع، ونقدم القهوة السعودية والمختصة مع حلويات طازجة كل صباح.','We roast our own beans every week and serve Saudi and specialty coffee with fresh sweets every morning.'],
+c1:['شوف المنيو','See the menu'],c2:['موقعنا وأوقاتنا','Location & hours'],
+menu_h:['المنيو','Menu'],note:['الأسماء والأسعار والأرقام في هذا الموقع تجريبية للعرض.','Names, prices and numbers on this site are samples for demo.'],
+visit_h:['زورونا','Visit us'],d1:['السبت – الخميس','Sat – Thu'],t1:['6:00 ص – 12:00 م','6:00 AM – 12:00 PM'],d2:['الجمعة','Friday'],t2:['4:00 م – 1:00 ص','4:00 PM – 1:00 AM'],d3:['التوصيل','Delivery'],t3:['عن طريق التطبيقات وواتساب','Via delivery apps and WhatsApp'],
+addr_l:['العنوان','Address'],addr:['حي النسيم، شارع الأمير سلطان','Al Naseem district, Prince Sultan St.'],order_l:['للتواصل والحجز','Contact & reservations'],wa:['راسلنا على واتساب','Message us on WhatsApp'],
+f1:['قهوة مختصة وحلا بيتي','Specialty coffee & homemade sweets'],f2:['© 2026 جميع الحقوق محفوظة','© 2026 All rights reserved'],
+view:['اعرض طلبك','View order'],total:['المجموع','Total'],send:['أرسل الطلب على واتساب','Send order on WhatsApp'],
+notes:['ملاحظات','Notes'],ph:['مثلًا: بدون كريمة، أو اكتب اسمي على الكوب','e.g. no cream, or write my name on the cup'],go:['أضف للطلب','Add to order'],
+empty:['السلة فاضية، أضف من المنيو.','Your order is empty. Add from the menu.'],added:['✓ أضفنا','✓ Added'],inorder:['في طلبك','in order'],add:['أضف','Add'],
+hi:['السلام عليكم، أبي أطلب:','Hello, I would like to order:'],dk:['الوضع الليلي','Dark mode'],next:['متابعة الطلب','Continue'],back:['→ رجوع للسلة','← Back to cart'],name:['الاسم','Name'],phone:['رقم الجوال','Mobile number'],otype:['طريقة الاستلام','How to receive'],addr2:['عنوان التوصيل','Delivery address'],table:['رقم الطاولة','Table number'],when:['الوقت','Time'],pay:['الدفع','Payment'],confirm:['تأكيد الطلب','Confirm order'],thanks:['وصلنا طلبك!','Order received!'],ono:['رقم الطلب','Order no.'],demo:['نموذج تجريبي: في نسخة الكافيه الحقيقية يوصل الطلب مباشرة على شاشة الكاشير ولوحة الطلبات، وتتحدث حالته لحظة بلحظة.','Demo: in a real café version the order goes straight to the cashier screen and orders dashboard, with live status updates.'],again:['طلب جديد','New order'],
+e_name:['اكتب اسمك','Enter your name'],sup_h:['الدعم عبر واتساب','WhatsApp support'],sup_p:['للاستفسارات والاقتراحات والشكاوى. الطلبات تتم من المنيو مباشرة.','For questions, suggestions and complaints. Orders are placed from the menu.'],w1:['استفسار','Question'],w2:['اقتراح','Suggestion'],w3:['شكوى','Complaint'],help:['عندك ملاحظة على طلبك؟ كلمنا واتساب','Something about your order? Chat with us'],m1:['السلام عليكم، عندي استفسار:','Hello, I have a question:'],m2:['السلام عليكم، عندي اقتراح:','Hello, I have a suggestion:'],m3:['السلام عليكم، عندي شكوى:','Hello, I have a complaint:'],m4:['السلام عليكم، بخصوص طلبي رقم','Hello, about my order no.'],e_phone:['اكتب رقم جوال صحيح يبدأ بـ 05','Enter a valid mobile number starting with 05'],e_addr:['اكتب عنوان التوصيل','Enter the delivery address'],e_table:['اكتب رقم الطاولة','Enter your table number'],
+s1:['استلمنا طلبك','Order received'],s2:['يتحضّر الحين','Being prepared'],s3:['جاهز','Ready'],eta:['الوقت المتوقع','Estimated time'],min:['دقيقة','min'],lt:['الوضع النهاري','Light mode'],note1:['ملاحظة','Note'],brand:['سُرى','Sura']
+};
+const cur$=()=>w('ر.س','SAR');
+const OT=[['استلام من الكافيه','Pickup'],['على الطاولة','Dine-in'],['توصيل','Delivery']];
+const WH=[['بأسرع وقت','ASAP'],['بعد ١٥ دقيقة','In 15 min'],['بعد ٣٠ دقيقة','In 30 min']];
+const PY=[['كاش عند الاستلام','Cash on pickup'],['مدى عند الاستلام','Mada on pickup'],['Apple Pay','Apple Pay']];
+let ck={ot:0,wh:0,py:1};
+const cats=[['الكل','All'],['القهوة السعودية','Saudi coffee'],['القهوة المختصة','Specialty coffee'],['باردة','Iced'],['حلا','Sweets']];
+const O={
+sug:[['السكر','Sugar'],[['بدون','None'],['قليل','Light'],['عادي','Regular'],['زيادة','Extra']],2],
+hot:[['الحرارة','Temperature'],[['فاتر','Warm'],['عادي','Regular'],['حار جدًا','Extra hot']],1],
+ice:[['الثلج','Ice'],[['بدون','None'],['قليل','Light'],['عادي','Regular'],['زيادة','Extra']],2],
+caf:[['الكافيين','Caffeine'],[['عادي','Regular'],['منزوع الكافيين','Decaf']],0],
+milk:[['الحليب','Milk'],[['كامل الدسم','Whole'],['قليل الدسم','Low fat'],['لوز','Almond'],['شوفان','Oat']],0],
+hail:[['الهيل','Cardamom'],[['عادي','Regular'],['زيادة','Extra']],0],
+warm:[['التسخين','Warming'],[['بدون','No'],['مسخّن','Warmed']],0],
+bean:[['نوع البن','Beans'],[['إثيوبي – قوجي','Ethiopia – Guji'],['كولومبي – هويلا','Colombia – Huila'],['كيني – نيري','Kenya – Nyeri'],['يمني – حراز','Yemen – Haraz'],['رواندي – نياماشيكي','Rwanda – Nyamasheke']],0,[['توت أزرق، ياسمين، ليمون','Blueberry, jasmine, lemon'],['كراميل، تفاح أحمر، شوكولاتة بالحليب','Caramel, red apple, milk chocolate'],['كشمش أسود، جريب فروت، حموضة لامعة','Blackcurrant, grapefruit, bright acidity'],['تمر، توابل، شوكولاتة داكنة','Dates, spice, dark chocolate'],['برقوق، عسل، شاي أسود','Plum, honey, black tea']],[0,0,4,8,3]],
+brew:[['طريقة التقديم','Serve'],[['حار','Hot'],['مثلج','Iced']],0],
+str:[['قوة القهوة','Strength'],[['خفيفة','Light'],['متوسطة','Medium'],['قوية','Strong']],1]
+};
+const menu=[
+{n:['دلة قهوة سعودية','Saudi coffee pot'],d:['قهوة شقراء بالهيل والزعفران، تكفي ٤ أشخاص','Light roast with cardamom and saffron, serves 4'],p:35,c:1,t:['الأكثر طلبًا','Best seller'],o:['hail','hot']},
+{n:['فنجان قهوة سعودية','Saudi coffee cup'],d:['مع تمرتين سكري','With two Sukkari dates'],p:8,c:1,o:['hail','hot']},
+{n:['V60','V60'],d:['اختر محصولك المفضل، ونحضّره بالتقطير اليدوي','Pick your favorite origin, hand-brewed pour over'],p:22,c:2,t:['اختر البن','Pick your beans'],o:['bean','brew','str']},
+{n:['لاتيه','Latte'],d:['إسبريسو مزدوج مع حليب مبخّر','Double espresso with steamed milk'],p:18,c:2,o:['sug','hot','caf','milk']},
+{n:['كورتادو','Cortado'],d:['إسبريسو بكمية حليب قليلة','Espresso with a little milk'],p:16,c:2,o:['sug','hot','caf','milk']},
+{n:['سبانش لاتيه بارد','Iced Spanish latte'],d:['حليب مكثف وإسبريسو على ثلج','Condensed milk and espresso over ice'],p:20,c:3,t:['جديد','New'],o:['ice','sug','caf','milk']},
+{n:['كولد برو','Cold brew'],d:['منقوع ١٦ ساعة، ناعم وخفيف','Steeped 16 hours, smooth and light'],p:19,c:3,o:['ice','sug','caf']},
+{n:['كيكة التمر','Date cake'],d:['بصوص الكراميل المملح','With salted caramel sauce'],p:24,c:4,o:['warm']},
+{n:['كوكيز بالشوكولاتة','Chocolate cookie'],d:['طازج كل صباح','Fresh every morning'],p:12,c:4,o:['warm']}
+];
+const IMG=[
+// 0 dallah
+`<ellipse cx="60" cy="104" rx="30" ry="5" fill="#0002"/><path d="M42 102 Q36 76 48 58 L52 44 Q60 38 68 44 L72 58 Q84 76 78 102Z" fill="url(#gb)"/><path d="M64 44 L68 44 L72 58 Q84 76 78 102 L68 102 Q74 76 66 58Z" fill="#9b6a24" opacity=".35"/><path d="M48 58 Q30 50 22 36 L18 32 L25 33 Q32 46 50 54Z" fill="url(#gb)"/><path d="M76 66 Q92 64 90 80 Q88 90 77 90" fill="none" stroke="#b9822e" stroke-width="5" stroke-linecap="round"/><path d="M52 44 Q60 32 68 44Z" fill="#d9a54b"/><circle cx="60" cy="32" r="4" fill="#f2c46b"/>`,
+// 1 finjan + dates
+`<ellipse cx="60" cy="100" rx="36" ry="6" fill="#0002"/><path d="M38 62 H74 Q72 92 56 94 Q40 92 38 62Z" fill="#fffaf2"/><path d="M38 62 H74 Q73 70 72 74 H40 Q39 70 38 62Z" fill="#e6d6c2" opacity=".5"/><ellipse cx="56" cy="62" rx="18" ry="4" fill="#c9a04a"/><path d="M44 80 Q56 84 68 80" stroke="#c9a04a" stroke-width="3" fill="none"/><ellipse cx="86" cy="92" rx="9" ry="5.5" fill="#6b3a1e" transform="rotate(-20 86 92)"/><ellipse cx="96" cy="86" rx="9" ry="5.5" fill="#7d4524" transform="rotate(15 96 86)"/><g stroke="#e8d9c4" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"><path d="M50 54 q-5 -8 0 -16"/><path d="M60 54 q-5 -8 0 -16"/></g>`,
+// 2 V60 dripper on cup
+`<ellipse cx="60" cy="106" rx="30" ry="5" fill="#0002"/><rect x="40" y="70" width="40" height="34" rx="6" fill="#fffaf2"/><path d="M80 78 q12 2 10 12 q-2 8 -10 8" fill="none" stroke="#e6d6c2" stroke-width="5"/><rect x="36" y="64" width="48" height="7" rx="3" fill="#e8603c"/><path d="M30 26 H90 L70 64 H50Z" fill="#e8603c"/><path d="M36 26 H84 L68 58 H52Z" fill="#c4472a" opacity=".35"/><path d="M38 28 H82 L67 56 H53Z" fill="#f2efe8"/><path d="M47 34 H73 L64 52 H56Z" fill="#6b3a1e"/><path d="M60 66 v4" stroke="#6b3a1e" stroke-width="3" stroke-linecap="round"/>`,
+// 3 latte with art
+`<ellipse cx="60" cy="102" rx="40" ry="7" fill="#0002"/><ellipse cx="60" cy="96" rx="40" ry="8" fill="#fffaf2"/><path d="M32 56 H88 Q86 92 60 94 Q34 92 32 56Z" fill="#fffaf2"/><path d="M88 62 q16 0 14 14 q-2 10 -14 10" fill="none" stroke="#fffaf2" stroke-width="6"/><ellipse cx="60" cy="56" rx="28" ry="7" fill="#b9773e"/><path d="M60 52 c-8 -4 -12 2 -6 5 c-8 -2 -10 4 -2 5 c-6 1 -4 5 8 3 c12 2 14 -2 8 -3 c8 -1 6 -7 -2 -5 c6 -3 2 -9 -6 -5z" fill="#f6e7d2"/>`,
+// 4 cortado glass
+`<ellipse cx="60" cy="104" rx="26" ry="5" fill="#0002"/><path d="M40 44 H80 L76 102 H44Z" fill="#ffffff55" stroke="#ffffffaa" stroke-width="2"/><path d="M42 70 H78 L76 102 H44Z" fill="#7a4524"/><path d="M41.5 58 H78.5 L78 70 H42Z" fill="#f1dfc6"/><path d="M48 46 L46 98" stroke="#fff" stroke-width="3" opacity=".5"/>`,
+// 5 iced spanish latte
+`<ellipse cx="60" cy="106" rx="26" ry="5" fill="#0002"/><path d="M38 30 H82 L76 104 H44Z" fill="#ffffff55" stroke="#ffffffaa" stroke-width="2"/><path d="M40 52 H80 L76 104 H44Z" fill="#e9d2b3"/><path d="M41 80 H79 L76 104 H44Z" fill="#8a5330"/><path d="M41 66 Q60 74 79 66 L79 80 H41Z" fill="#c69466" opacity=".7"/><rect x="48" y="40" width="12" height="12" rx="2" fill="#ffffffcc" transform="rotate(12 54 46)"/><rect x="62" y="46" width="11" height="11" rx="2" fill="#ffffffaa" transform="rotate(-10 67 51)"/><path d="M66 12 L60 60" stroke="#e8603c" stroke-width="5" stroke-linecap="round"/>`,
+// 6 cold brew bottle
+`<ellipse cx="60" cy="106" rx="22" ry="5" fill="#0002"/><rect x="51" y="14" width="18" height="10" rx="2" fill="#2a1a12"/><path d="M52 24 H68 V34 Q80 40 80 52 V98 Q80 104 74 104 H46 Q40 104 40 98 V52 Q40 40 52 34Z" fill="#3a2216"/><rect x="44" y="58" width="32" height="28" rx="4" fill="#f3e6d6"/><text x="60" y="76" text-anchor="middle" font-size="9" font-weight="bold" fill="#e8603c" font-family="sans-serif">COLD</text><path d="M46 44 V96" stroke="#fff" stroke-width="3" opacity=".2"/>`,
+// 7 date cake slice
+`<ellipse cx="60" cy="98" rx="40" ry="7" fill="#0002"/><ellipse cx="60" cy="94" rx="42" ry="8" fill="#fffaf2"/><path d="M24 60 L92 46 L96 84 L28 92Z" fill="#7b4a26"/><path d="M24 60 L92 46 L92 52 L24 66Z" fill="#c98a4a"/><path d="M24 60 L92 46 Q96 54 88 56 Q84 62 78 56 Q72 64 66 58 Q58 66 52 60 Q44 68 38 62 Q30 70 24 62Z" fill="#d79a52"/><circle cx="46" cy="76" r="3" fill="#4a2a14"/><circle cx="66" cy="72" r="3" fill="#4a2a14"/><circle cx="80" cy="74" r="2.5" fill="#4a2a14"/>`,
+// 8 cookie
+`<ellipse cx="60" cy="100" rx="34" ry="6" fill="#0002"/><circle cx="60" cy="62" r="34" fill="#d9a45f"/><circle cx="60" cy="62" r="34" fill="none" stroke="#c48a45" stroke-width="4"/><g fill="#3b2213"><circle cx="46" cy="50" r="5"/><circle cx="70" cy="46" r="4"/><circle cx="62" cy="66" r="5.5"/><circle cx="42" cy="72" r="4"/><circle cx="78" cy="72" r="4.5"/><circle cx="58" cy="84" r="3.5"/></g><path d="M36 44 Q46 36 56 36" stroke="#f0c98d" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>`
+];
+const BG=['#f6d9a8','#f3e1c7','#ffd5c6','#ecd6c3','#e6d2bd','#e3d7ee','#d6e6ea','#f2d3b8','#f6e0c0'];
+const pic=i=>`<div class="pic" style="background:${BG[i]}"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="gb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f2c46b"/><stop offset="1" stop-color="#b9822e"/></linearGradient></defs>${IMG[i]}</svg></div>`;
+
+let cat=0;let lines=[];let cur=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ext=(i,sel)=>menu[i].o.reduce((a,k)=>a+((O[k][4]||[])[sel[k]]||0),0);
+const unit=l=>menu[l.i].p+ext(l.i,l.sel);
+const countOf=i=>lines.filter(l=>l.i===i).reduce((a,l)=>a+l.q,0);
+function tabs(){$('tabs').innerHTML=cats.map((c,j)=>`<button aria-pressed="${j===cat}" data-c="${j}">${w(...c)}</button>`).join('')}
+const ctl=i=>{const n=countOf(i);return `${n?`<span class="cnt" id="q${i}">${n} ${w(...T.inorder)}</span> `:''}<button class="add" data-i="${i}" aria-label="${w(...T.add)} ${w(...menu[i].n)}"><b>+</b>${w(...T.add)}</button>`};
+function grid(){$('grid').innerHTML=menu.map((m,i)=>cat&&m.c!==cat?'':`<div class="item${countOf(i)?' in':''}" id="it${i}">${pic(i)}${m.t?`<span class="tag">${w(...m.t)}</span>`:''}<h3>${w(...m.n)}</h3><p>${w(...m.d)}</p><div class="row"><span class="price">${m.p} <small>${cur$()}</small></span><span id="c${i}" style="display:flex;align-items:center;gap:8px">${ctl(i)}</span></div></div>`).join('')}
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function again(el,c){if(!el)return;el.classList.remove(c);void el.offsetWidth;el.classList.add(c)}
+function fly(from){if(still||!from)return;const a=from.getBoundingClientRect(),bar=$('fbar'),t=(bar.classList.contains('show')?bar:$('openCart')).getBoundingClientRect();const d=document.createElement('div');d.className='fly';document.body.appendChild(d);const x0=a.left+a.width/2-11,y0=a.top+a.height/2-11,x1=t.left+t.width/2-11,y1=t.top+t.height/2-11;d.animate([{transform:`translate(${x0}px,${y0}px) scale(1)`},{transform:`translate(${(x0+x1)/2}px,${Math.min(y0,y1)-90}px) scale(1.3)`,offset:.45},{transform:`translate(${x1}px,${y1}px) scale(.4)`,opacity:.6}],{duration:650,easing:'cubic-bezier(.5,0,.6,1)'}).onfinish=()=>d.remove()}
+let tt;function toast(s){const t=$('toast');t.textContent=s;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1400)}
+function sync(i){const c=$('c'+i);if(c)c.innerHTML=ctl(i);const it=$('it'+i);if(it)it.classList.toggle('in',countOf(i)>0)}
+function summary(l,lg){const W=(a,e)=>lg?e:a;const m=menu[l.i];const parts=m.o.filter(k=>l.sel[k]!==O[k][2]).map(k=>`${W(...O[k][0])}: ${W(...O[k][1][l.sel[k]])}`);if(l.note)parts.push(`${W(...T.note1)}: ${l.note}`);return parts.join(lg?', ':'، ')}
+function open(i,btn){const m=menu[i];cur={i,btn,q:1,sel:Object.fromEntries(m.o.map(k=>[k,O[k][2]]))};$('note').value='';$('cq').textContent=1;drawOpts();$('cust').classList.add('on')}
+function drawOpts(){if(!cur)return;const m=menu[cur.i];$('cn').textContent=w(...m.n);$('cpic').innerHTML=pic(cur.i);$('opts').innerHTML=m.o.map(k=>{const D=O[k][3],X=O[k][4];return `<div class="opt"><h4>${w(...O[k][0])}</h4><div class="chips${D?' big':''}">${O[k][1].map((v,j)=>`<button data-k="${k}" data-j="${j}" aria-pressed="${cur.sel[k]===j}"><span>${w(...v)}${X&&X[j]?` <em>+${X[j]} ${cur$()}</em>`:''}</span>${D?`<small>${w(...D[j])}</small>`:''}</button>`).join('')}</div></div>`}).join('');$('cd').textContent=`${m.p+ext(cur.i,cur.sel)} ${cur$()}`}
+function commit(){const {i,btn,q,sel}=cur;const note=$('note').value.trim();const same=lines.find(l=>l.i===i&&l.note===note&&JSON.stringify(l.sel)===JSON.stringify(sel));if(same)same.q+=q;else lines.push({i,q,sel:{...sel},note});$('cust').classList.remove('on');sync(i);render();fly(btn);again($('it'+i),'flash');again($('q'+i),'bump');setTimeout(()=>{again($('openCart'),'bump');again($('count'),'bump');again($('fbar'),'bump')},still?0:560);toast(`${w(...T.added)} ${w(...menu[i].n)}`)}
+function render(){
+let sum=0,cnt=0,msg=w(...T.hi)+'\n';
+$('lines').innerHTML=lines.length?lines.map((l,x)=>{const m=menu[l.i],s=summary(l,L);sum+=unit(l)*l.q;cnt+=l.q;msg+=`- ${w(...m.n)} × ${l.q}${s?` (${s})`:''}\n`;return `<div class="line"><div class="info"><b>${w(...m.n)}</b>${s?`<small>${esc(s)}</small>`:''}</div><div class="qty"><button data-m="${x}" aria-label="-">−</button><b>${l.q}</b><button data-p="${x}" aria-label="+">+</button></div></div>`}).join(''):`<p>${w(...T.empty)}</p>`;
+msg+=`${w(...T.total)}: ${sum} ${cur$()}`;
+$('total').textContent=sum+' '+cur$();$('count').textContent=cnt;$('count').classList.toggle('has',cnt>0);
+$('fn').textContent=cnt;$('ft').textContent=sum+' '+cur$();$('fbar').classList.toggle('show',cnt>0);
+$('next').disabled=!cnt;$('confirm').textContent=`${w(...T.confirm)} · ${sum} ${cur$()}`;
+}
+function lang(){const h=document.documentElement;h.lang=L?'en':'ar';h.dir=L?'ltr':'rtl';document.querySelectorAll('[data-t]').forEach(e=>{e.textContent=w(...T[e.dataset.t])});$('note').placeholder=w(...T.ph);$('lang').textContent=L?'عربي':'EN';$('lang').setAttribute('aria-label',L?'التبديل إلى العربية':'Switch to English');document.title=L?'Sura Café':'كافيه سُرى';mode();wa();tabs();grid();render();drawOpts();if(!$('step2').hidden)form()}
+let M='light';try{M=localStorage.getItem('sura-mode')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}
+function mode(){document.documentElement.dataset.mode=M;$('mode').setAttribute('aria-label',w(...(M==='dark'?T.lt:T.dk)))}
+$('mode').onclick=()=>{M=M==='dark'?'light':'dark';try{localStorage.setItem('sura-mode',M)}catch(e){}mode();again($('mode'),'bump')};
+$('lang').onclick=()=>{L=1-L;try{localStorage.setItem('sura-lang',L?'en':'ar')}catch(e){}lang();again($('lang'),'bump')};
+$('tabs').onclick=e=>{const c=e.target.closest('button')?.dataset.c;if(c!==undefined){cat=+c;tabs();grid()}};
+$('grid').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.i!==undefined)open(+b.dataset.i,b)};
+$('opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;cur.sel[b.dataset.k]=+b.dataset.j;drawOpts()};
+$('cp').onclick=()=>{cur.q++;$('cq').textContent=cur.q};
+$('cm').onclick=()=>{if(cur.q>1)cur.q--;$('cq').textContent=cur.q};
+$('go').onclick=commit;
+$('lines').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=b.dataset.p,m=b.dataset.m;const l=lines[p??m];if(!l)return;if(p!==undefined)l.q++;else{l.q--;if(l.q<1)lines.splice(m,1)}sync(l.i);render()};
+function step(n){for(const k of [1,2,3])$('step'+k).hidden=k!==n;$('ct').hidden=n===3}
+function chips(id,arr,key){$(id).innerHTML=arr.map((v,j)=>`<button type="button" data-j="${j}" aria-pressed="${ck[key]===j}">${w(...v)}</button>`).join('');$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;ck[key]=+b.dataset.j;chips(id,arr,key);$('addrWrap').hidden=ck.ot!==2;$('tableWrap').hidden=ck.ot!==1}}
+function form(){chips('otype',OT,'ot');chips('when',WH,'wh');chips('pay',PY,'py');$('addrWrap').hidden=ck.ot!==2;$('tableWrap').hidden=ck.ot!==1}
+$('next').onclick=()=>{if(!lines.length)return;form();step(2);$('fname').focus()};
+$('back').onclick=()=>step(1);
+function bad(id,msg){const el=$(id);el.classList.remove('bad');void el.offsetWidth;el.classList.add('bad');el.focus();$('err').textContent=msg;return false}
+let tk=[],lastNo='';
+function wa(){const u=t=>`https://wa.me/${WA}?text=${encodeURIComponent(t)}`;$('wa1').href=u(w(...T.m1));$('wa2').href=u(w(...T.m2));$('wa3').href=u(w(...T.m3));$('help').href=u(`${w(...T.m4)} #${lastNo}`)}
+$('step2').onsubmit=e=>{e.preventDefault();$('err').textContent='';for(const id of ['fname','fphone','faddr','ftable'])$(id).classList.remove('bad');
+const nm=$('fname').value.trim(),ph=$('fphone').value.replace(/[\s-]/g,'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+if(!nm)return bad('fname',w(...T.e_name));if(!/^05\d{8}$/.test(ph))return bad('fphone',w(...T.e_phone));
+if(ck.ot===2&&!$('faddr').value.trim())return bad('faddr',w(...T.e_addr));if(ck.ot===1&&!$('ftable').value.trim())return bad('ftable',w(...T.e_table));
+const no='S-'+(1000+Math.floor(Math.random()*9000));$('ono').textContent='#'+no;lastNo=no;wa();
+let sum=0;const rows=lines.map(l=>{sum+=unit(l)*l.q;return [`${w(...menu[l.i].n)} × ${l.q}`,`${unit(l)*l.q} ${cur$()}`]});
+const eta=[10,15,30][ck.wh]+(ck.ot===2?20:0);
+rows.push([w(...T.otype),w(...OT[ck.ot])],[w(...T.pay),w(...PY[ck.py])],[w(...T.eta),`${eta} ${w(...T.min)}`],[w(...T.total),`${sum} ${cur$()}`]);
+const R=$('rcpt');R.textContent='';for(const [a,b] of rows){const d=document.createElement('div');const x=document.createElement('span');x.textContent=a;const y=document.createElement('b');y.textContent=b;d.append(x,y);R.append(d)}
+const st=[T.s1,T.s2,T.s3];$('track').innerHTML=st.map((s,j)=>`<li id="tr${j}"><i>${j+1}</i><span>${w(...s)}</span></li>`).join('');
+step(3);tk.forEach(clearTimeout);tk=[];[0,1,2].forEach(j=>tk.push(setTimeout(()=>{for(let k=0;k<3;k++){$('tr'+k).classList.toggle('on',k<=j);$('tr'+k).classList.toggle('now',k===j&&j<2)}},[300,3500,8000][j])));
+if(ORDER_URL){const items=lines.map(l=>{const s=summary(l,0);return `${menu[l.i].n[0]} × ${l.q}${s?` (${s})`:''}`}).join(' | ');
+fetch(ORDER_URL,{method:'POST',mode:'no-cors',body:JSON.stringify({no,name:nm,phone:ph,items,type:OT[ck.ot][0],place:ck.ot===2?$('faddr').value.trim():ck.ot===1?$('ftable').value.trim():'',when:WH[ck.wh][0],pay:PY[ck.py][0],total:sum})}).catch(()=>{})}
+lines=[];menu.forEach((_,i)=>sync(i));render()};
+$('again').onclick=()=>{tk.forEach(clearTimeout);$('sheet').classList.remove('on');step(1);$('step2').reset()};
+$('fbar').onclick=()=>{step(1);$('sheet').classList.add('on')};
+$('openCart').onclick=()=>{step(1);$('sheet').classList.add('on')};
+$('closeCart').onclick=()=>$('sheet').classList.remove('on');
+$('closeCust').onclick=()=>$('cust').classList.remove('on');
+for(const id of ['sheet','cust'])$(id).onclick=e=>{if(e.target.id===id)$(id).classList.remove('on')};
+lang();
+}
+</script>
+
+
+</body>
+</html>
