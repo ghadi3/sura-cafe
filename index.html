@@ -521,7 +521,7 @@ $('cm').onclick=()=>{if(cur.q>1)cur.q--;$('cq').textContent=cur.q};
 $('go').onclick=commit;
 $('lines').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=b.dataset.p,m=b.dataset.m;const l=lines[p??m];if(!l)return;if(p!==undefined)l.q++;else{l.q--;if(l.q<1)lines.splice(m,1)}sync(l.i);render()};
 function step(n){for(const k of [1,2,3])$('step'+k).hidden=k!==n;$('ct').hidden=n===3}
-function chips(id,arr,key){$(id).innerHTML=arr.map((v,j)=>`<button type="button" data-j="${j}" aria-pressed="${ck[key]===j}">${w(...v)}</button>`).join('');$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;ck[key]=+b.dataset.j;chips(id,arr,key);$('addrWrap').hidden=ck.ot!==2;$('tableWrap').hidden=ck.ot!==1;if(ck.ot===2){initMap();delInfo()}else updConfirm()}}
+function chips(id,arr,key){$(id).innerHTML=arr.map((v,j)=>id==='otype'&&TBL&&j===2?'':`<button type="button" data-j="${j}" aria-pressed="${ck[key]===j}">${w(...v)}</button>`).join('');$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;ck[key]=+b.dataset.j;chips(id,arr,key);$('addrWrap').hidden=ck.ot!==2;$('tableWrap').hidden=ck.ot!==1;if(ck.ot===2){initMap();delInfo()}else updConfirm()}}
 function form(){chips('otype',OT,'ot');chips('when',WH,'wh');chips('pay',PY,'py');chips('dhand',HO,'ho');$('addrWrap').hidden=ck.ot!==2;$('tableWrap').hidden=ck.ot!==1;if(ck.ot===2){initMap();delInfo()}else updConfirm()}
 $('dspeed').onclick=e=>{const b=e.target.closest('button');if(!b)return;ck.ds=+b.dataset.j;delInfo()};
 $('locBtn').onclick=()=>{const m=$('locMsg');if(!navigator.geolocation){m.textContent=w('جهازك ما يدعم تحديد الموقع، اختره من الخريطة','Location is not supported, tap the map');return}
