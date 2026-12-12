@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>شاشة الكاشير · سُرى</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7efe4,#1c120c);--card:light-dark(#fffaf3,#2a1c13);--ink:light-dark(#2a1a12,#f3e6d6);--soft:light-dark(#ead9c4,#2c1e15);--acc:#e8603c;--line:light-dark(#dcc6ad,#3d2b1f);--ok:#1f9d55;--warn:#d9a400;--bad:#d33}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Readex Pro",Tahoma,sans-serif}
+button,input,a{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}
+.gate{min-height:100vh;display:grid;place-items:center;padding:20px}
+.gate form{background:var(--card);border-radius:22px;padding:28px 22px;width:min(380px,100%);text-align:center;box-shadow:0 10px 40px #0002}
+.gate h1{margin:6px 0 2px;font-size:26px}
+.gate p{margin:4px 0 16px;opacity:.75}
+.gate input{width:100%;font-size:30px;letter-spacing:12px;text-align:center;border:2px solid var(--line);border-radius:14px;padding:10px;background:var(--bg);color:var(--ink);direction:ltr}
+.gate input:focus{border-color:var(--acc);outline:none}
+.big{width:100%;margin-top:14px;background:var(--acc);color:#fff;border:0;border-radius:14px;padding:14px;font-size:18px;font-weight:700;min-height:54px}
+.err{color:var(--bad);font-weight:600;min-height:1.4em;margin:10px 0 0}
+.hint{font-size:13px;opacity:.7;margin-top:12px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header h1{font-size:20px;margin:0;display:flex;align-items:center;gap:8px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 #1f9d5588;animation:live 2s infinite}
+.dot.off{background:var(--bad);animation:none}
+@keyframes live{70%{box-shadow:0 0 0 8px #1f9d5500}100%{box-shadow:0 0 0 0 #1f9d5500}}
+.sp{flex:1}
+.hb{border:1.5px solid var(--line);background:none;color:var(--ink);border-radius:999px;padding:6px 14px;min-height:40px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;font-size:14px}
+.hb[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.demo{background:#d9a40022;border:1px solid #d9a40066;border-radius:12px;padding:8px 12px;margin:12px 16px 0;font-size:14px}
+.stats{display:flex;gap:8px;padding:12px 16px 0;flex-wrap:wrap}
+.stats div{background:var(--soft);border-radius:12px;padding:6px 12px;font-size:14px}
+.stats b{font-size:18px;margin-inline-start:4px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;padding:16px;align-items:start}
+.col h2{font-size:16px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.col h2 span{background:var(--soft);border-radius:999px;padding:0 10px;font-size:14px}
+.col .list{display:grid;gap:12px}
+.empty{opacity:.55;font-size:14px;padding:16px;border:1.5px dashed var(--line);border-radius:14px;text-align:center}
+.card{background:var(--card);border-radius:16px;padding:14px;border-inline-start:6px solid var(--line);box-shadow:0 2px 10px #0000000d}
+.card.s0{border-color:var(--warn)}.card.s1{border-color:var(--acc)}.card.s2{border-color:#3b82f6}.card.s3{border-color:var(--ok)}.card.s4{border-color:#8b5cf6}
+.card.fresh{animation:fresh 1s 4}
+@keyframes fresh{50%{box-shadow:0 0 0 6px #e8603c66}}
+.top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.no{font-weight:700;font-size:20px;direction:ltr}
+.tag{font-size:13px;border-radius:999px;padding:2px 10px;background:var(--soft);font-weight:600}
+.tag.del{background:#8b5cf622;color:light-dark(#6d28d9,#c4b5fd)}
+.tag.tbl{background:#e8603c22;color:var(--acc)}
+.ago{font-size:13px;opacity:.65;margin-inline-start:auto}
+.who{margin:8px 0 4px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.who a{color:inherit;direction:ltr}
+.items{margin:6px 0;padding:0;list-style:none;border-top:1px dashed var(--line);border-bottom:1px dashed var(--line)}
+.items li{padding:5px 0;font-weight:600}
+.items li small{display:block;font-weight:400;opacity:.75}
+.meta{font-size:14px;opacity:.85;display:flex;gap:6px 14px;flex-wrap:wrap;margin:6px 0}
+.addr{background:var(--soft);border-radius:10px;padding:8px 10px;font-size:14px;margin:8px 0}
+.addr p{margin:2px 0}
+.links{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.links a{flex:1 1 auto;text-align:center;text-decoration:none;color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14px;font-weight:600;min-height:42px}
+.acts{display:flex;gap:8px;margin-top:10px}
+.acts button{flex:1;border:0;border-radius:12px;padding:12px;font-weight:700;font-size:16px;min-height:50px;color:#fff;background:var(--acc)}
+.acts .ok{background:var(--ok)}.acts .blue{background:#3b82f6}.acts .pur{background:#8b5cf6}
+.acts .rej{flex:0 0 auto;background:none;color:var(--bad);border:1.5px solid var(--bad);font-size:14px;padding:10px 14px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;opacity:0;transition:opacity .3s;z-index:9;pointer-events:none}
+.toast.on{opacity:1}
+.flash{position:fixed;inset:0;pointer-events:none;z-index:8;background:#e8603c;opacity:0}
+.flash.on{animation:fl .5s 3}
+@keyframes fl{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="gate" id="gate">
+<form id="pinForm">
+<div style="font-size:42px">☕</div>
+<h1>شاشة الكاشير</h1>
+<p>كافيه سُرى · اكتب رمز الدخول</p>
+<input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="رمز الدخول">
+<button class="big" type="submit">ابدأ استقبال الطلبات</button>
+<p class="err" id="perr" role="alert"></p>
+<p class="hint" id="phint"></p>
+</form>
+</div>
+
+<div id="app" hidden>
+<header>
+<h1><span class="dot" id="dot"></span> طلبات سُرى</h1>
+<span class="sp"></span>
+<button class="hb" id="snd" aria-pressed="true">🔔 الصوت</button>
+<button class="hb" id="tabA" aria-pressed="true">الحالية</button>
+<button class="hb" id="tabD" aria-pressed="false">المنتهية</button>
+<a class="hb" href="board.html" target="_blank">📺 شاشة العرض</a>
+<a class="hb" href="qr.html" target="_blank">🔳 باركود الطاولات</a>
+<button class="hb" id="out">خروج</button>
+</header>
+<div class="demo" id="demoNote" hidden>وضع تجريبي: الطلبات هنا وهمية عشان تجرب الشاشة. يشتغل الحقيقي بعد تحديث سكربت قوقل.</div>
+<div class="stats" id="stats"></div>
+<div class="cols" id="cols"></div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="flash" id="flash"></div>
+
+<script>
+{
+const ORDER_URL='https://script.google.com/macros/s/AKfycbyOY4X0WPw_jp_a7Vjkqm9awXRnQpEfAxjTJIkdqD3T_6ihhSZJkKIrLvW88Jzegbqe/exec';
+const DEMO_PIN='1234';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ST=['ينتظر التأكيد','جديد','قيد التحضير','جاهز','مع المندوب','تم التسليم','ملغي'];
+let pin='',demo=false,rows=[],seen=new Set(),first=true,sound=true,view='a',poll,actx,wl;
+
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2500)}
+function beep(n=3){if(!sound||!actx)return;let t=actx.currentTime;for(let i=0;i<n;i++){for(const [f,d] of [[880,.12],[1320,.18]]){const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+d+.02);t+=d+.04}t+=.25}}
+function alertNew(c){beep();navigator.vibrate&&navigator.vibrate([300,150,300]);const f=$('flash');f.classList.remove('on');void f.offsetWidth;f.classList.add('on');toast(`🔔 ${c>1?c+' طلبات جديدة':'طلب جديد'}`)}
+async function wake(){try{wl=await navigator.wakeLock.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!$('app').hidden)wake()});
+
+async function api(q){const r=await fetch(ORDER_URL+'?'+new URLSearchParams(q),{cache:'no-store'});const t=await r.text();try{return JSON.parse(t)}catch(e){return {notjson:true}}}
+
+/* ---------- الوضع التجريبي ---------- */
+const DN=['نورة','عبدالله','ريم','فهد','سارة','خالد','لمى','تركي'];
+const DI=[['V60 × 1 (إثيوبي، حار، متوسط)','لاتيه × 2 (حليب شوفان، سكر خفيف)'],['قهوة سعودية × 1','تمر × 1'],['آيس لاتيه × 1 (ثلج قليل)','كيكة تمر × 1 (حار)'],['كورتادو × 1','كوكيز × 2']];
+let dn=0;
+function fake(st,type,place,ago){const it=DI[dn%DI.length],n=DN[dn%DN.length];dn++;
+return {no:'S-'+(2000+Math.floor(Math.random()*7000)),t:Date.now()-ago*60000,name:n,phone:'05'+String(Math.floor(1e7+Math.random()*9e7)),items:it.join(' | '),type,place,when:'بأسرع وقت',pay:['مدى عند الاستلام','كاش عند الاستلام','Apple Pay'][dn%3],total:30+dn*7%40,st}}
+const DADDR='حي المنسك، شارع الأمير سلطان، مبنى 12 | التسليم: اتركه عند الباب | للمندوب: الباب البني | 4.2 كم | رسوم التوصيل: 9 | https://maps.google.com/?q=18.2164,42.5053';
+function demoStart(){demo=true;$('demoNote').hidden=false;
+rows=[fake('جديد','توصيل - توصيل عادي',DADDR,3),fake('ينتظر التأكيد','على الطاولة','طاولة 5',1),fake('قيد التحضير','استلام من الكافيه','',6),fake('جاهز','على الطاولة','طاولة 2',9)];
+rows.forEach(r=>seen.add(r.no));first=false;draw();
+poll=setInterval(()=>{const ty=Math.random();const r=ty<.4?fake('ينتظر التأكيد','على الطاولة','طاولة '+(1+Math.floor(Math.random()*12)),0):ty<.7?fake('جديد','توصيل - توصيل سريع',DADDR,0):fake('جديد','استلام من الكافيه','',0);rows.push(r);check()},25000)}
+
+/* ---------- الحقيقي ---------- */
+async function load(){try{const j=await api({action:'list',pin});if(!j.ok){$('dot').classList.add('off');if(j.err==='pin')logout('الرمز تغيّر، ادخل من جديد');return}
+$('dot').classList.remove('off');rows=j.rows.filter(r=>r.no);check()}catch(e){$('dot').classList.add('off')}}
+function check(){let c=0;for(const r of rows){if(!seen.has(r.no)){seen.add(r.no);if(!first&&(r.st===ST[0]||r.st===ST[1])){c++;r._fresh=1}}}first=false;if(c)alertNew(c);draw()}
+
+async function setSt(no,st){const r=rows.find(x=>String(x.no)===String(no));if(!r)return;const old=r.st;r.st=st;r._fresh=0;draw();
+if(demo){toast(`${no}: ${st}`);return}
+try{const j=await api({action:'set',pin,no,st});if(!j.ok)throw 0;toast(`✓ ${no}: ${st}`)}catch(e){r.st=old;draw();toast('ما قدرنا نحدّث الحالة، جرّب مرة ثانية')}}
+
+/* ---------- الرسم ---------- */
+function ago(t){const m=Math.max(0,Math.round((Date.now()-t)/60000));return m<1?'الحين':m<60?`قبل ${m} د`:`قبل ${Math.floor(m/60)} س`}
+function wa(p){p=String(p).replace(/\D/g,'');return p.startsWith('05')?'966'+p.slice(1):p}
+function card(r){const s=ST.indexOf(r.st),isDel=/توصيل/.test(r.type),isTbl=/طاولة/.test(r.type),parts=String(r.place||'').split(' | '),map=parts.find(x=>/^https:\/\/maps\.google\.com\//.test(x)),info=parts.filter(x=>x&&x!==map);
+const tag=isDel?`<span class="tag del">🛵 ${esc(r.type.replace('توصيل - ',''))}</span>`:isTbl?`<span class="tag tbl">🪑 ${esc(r.place||'طاولة')}</span>`:`<span class="tag">🛍 استلام</span>`;
+const items=String(r.items||'').split(' | ').map(x=>{const m=x.match(/^(.*?)( \((.*)\))?$/);return `<li>${esc(m[1])}${m[3]?`<small>${esc(m[3])}</small>`:''}</li>`}).join('');
+let links='';if(isDel){const msg=`طلب سُرى ${r.no}\nالعميل: ${r.name} ${r.phone}\n${info.join('\n')}\n${map||''}\nالمجموع: ${r.total} ر.س · ${r.pay}`;
+links=`<div class="addr">${info.map(x=>`<p>${esc(x)}</p>`).join('')}</div><div class="links">${map?`<a href="${esc(map)}" target="_blank" rel="noopener">📍 الخريطة</a>`:''}<a href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">🛵 أرسل للمندوب</a></div>`}
+const W=`<a href="https://wa.me/${wa(r.phone)}" target="_blank" rel="noopener" class="hb" style="min-height:32px;padding:2px 10px">واتساب</a>`;
+let acts='';const b=(cls,st,t)=>`<button class="${cls}" data-no="${esc(r.no)}" data-st="${st}">${t}</button>`;
+if(s===0)acts=b('ok','جديد','✓ قبول الطلب')+b("rej","ملغي","رفض");
+else if(s===1)acts=b('','قيد التحضير','ابدأ التحضير')+b("rej","ملغي","إلغاء");
+else if(s===2)acts=b('ok','جاهز',isDel?'✓ جاهز للمندوب':'🔔 جاهز (رنّ للعميل)');
+else if(s===3)acts=isDel?b('pur','مع المندوب','🛵 سلّمته للمندوب'):b('blue','تم التسليم','✓ استلمه العميل');
+else if(s===4)acts=b('ok','تم التسليم','✓ تم التوصيل');
+return `<article class="card s${s}${r._fresh?' fresh':''}"><div class="top"><span class="no">#${esc(r.no)}</span>${tag}<span class="ago">${ago(r.t)}</span></div>
+<div class="who"><b>${esc(r.name)}</b><a href="tel:${esc(r.phone)}">📞 ${esc(r.phone)}</a>${W}</div>
+<ul class="items">${items}</ul><div class="meta"><span>⏱ ${esc(r.when)}</span><span>💳 ${esc(r.pay)}</span><b>${esc(r.total)} ر.س</b>${s>=5?`<span>· ${esc(r.st)}</span>`:''}</div>${links}${acts?`<div class="acts">${acts}</div>`:''}</article>`}
+function col(t,list){return `<section class="col"><h2>${t} <span>${list.length}</span></h2><div class="list">${list.length?list.map(card).join(''):'<p class="empty">ما فيه طلبات</p>'}</div></section>`}
+function draw(){const by=i=>rows.filter(r=>r.st===ST[i]).sort((a,b)=>a.t-b.t);
+const today=rows.filter(r=>new Date(r.t).toDateString()===new Date().toDateString()&&r.st!==ST[6]);
+$('stats').innerHTML=`<div>طلبات اليوم<b>${today.length}</b></div><div>مبيعات اليوم<b>${today.reduce((s,r)=>s+(+r.total||0),0)}</b> ر.س</div><div>بانتظارك<b>${by(0).length+by(1).length}</b></div>`;
+const n=by(0).length+by(1).length;document.title=n?`(${n}) طلبات جديدة · سُرى`:'شاشة الكاشير · سُرى';
+$('cols').innerHTML=view==='a'?col('🆕 جديدة',[...by(0),...by(1)])+col('👨‍🍳 قيد التحضير',by(2))+col('✅ جاهزة',[...by(3),...by(4)]):col('المنتهية',rows.filter(r=>r.st===ST[5]||r.st===ST[6]).sort((a,b)=>b.t-a.t).slice(0,40))}
+
+$('cols').onclick=e=>{const b=e.target.closest('button[data-st]');if(!b)return;if(b.dataset.st==='ملغي'&&!confirm(`متأكد تبي تلغي الطلب ${b.dataset.no}؟`))return;setSt(b.dataset.no,b.dataset.st)};
+$('snd').onclick=()=>{sound=!sound;$('snd').setAttribute('aria-pressed',sound);$('snd').textContent=sound?'🔔 الصوت':'🔕 الصوت';if(sound)beep(1)};
+$('tabA').onclick=()=>{view='a';$('tabA').setAttribute('aria-pressed',true);$('tabD').setAttribute('aria-pressed',false);draw()};
+$('tabD').onclick=()=>{view='d';$('tabD').setAttribute('aria-pressed',true);$('tabA').setAttribute('aria-pressed',false);draw()};
+function logout(msg){clearInterval(poll);try{localStorage.removeItem('sura-pin')}catch(e){}$('app').hidden=true;$('gate').hidden=false;$('perr').textContent=msg||'';rows=[];seen=new Set();first=true;demo=false}
+$('out').onclick=()=>logout();
+setInterval(()=>{if(!$('app').hidden)draw()},60000);
+
+async function enter(p,auto){$('perr').textContent='';pin=p;
+if(!auto){actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume();beep(1)}
+let j;try{j=await api({action:'list',pin})}catch(e){j={notjson:true}}
+if(j.ok){try{localStorage.setItem('sura-pin',pin)}catch(e){}$('gate').hidden=true;$('app').hidden=false;wake();rows=j.rows.filter(r=>r.no);check();poll=setInterval(load,7000);return}
+if(j.err==='pin'){$('perr').textContent='الرمز غلط';$('pin').select();return}
+if(pin!==DEMO_PIN){$('perr').textContent='الرمز غلط';$('phint').textContent='للتجربة اكتب 1234';return}
+$('gate').hidden=true;$('app').hidden=false;wake();demoStart()}
+$('pinForm').onsubmit=e=>{e.preventDefault();const p=$('pin').value.trim();if(!p){$('perr').textContent='اكتب الرمز';return}enter(p)};
+let saved='';try{saved=localStorage.getItem('sura-pin')||''}catch(e){}
+$('phint').textContent='بعد الدخول بيرن الجهاز مع كل طلب جديد، خلّ الشاشة مفتوحة.';
+if(saved){$('pin').value=saved}
+}
+</script>
+</body>
+</html>

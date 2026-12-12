@@ -61,6 +61,7 @@ button:active{transform:scale(.92)}
 <button class="lang" id="lang">EN</button>
 <button class="cartbtn" id="openCart" aria-label="افتح الطلب"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span data-t="cart">طلبك</span><span id="count">0</span></button>
 </div></nav>
+<div class="tblbar" id="tblbar" hidden>🪑 <span data-t="tb1">أنت على طاولة</span> <b id="tblN"></b> · <span data-t="tb2">اطلب من جوالك، وبيرن جوالك لما يجهز طلبك</span></div>
 
 <style>
 .hero{background:var(--deep);color:#f3e6d6;padding-top:8px}
@@ -269,6 +270,20 @@ textarea.note{width:100%;min-height:70px;border:1.5px solid var(--line);border-r
 .line .lp{font-weight:700;white-space:nowrap}
 .cnt{font-size:13px;color:var(--acc);font-weight:700}
 .sheet .panel{animation:up .3s ease}
+.tblbar{background:var(--acc);color:#fff;text-align:center;padding:8px 14px;font-weight:600;font-size:15px}
+.pager{display:flex;gap:12px;align-items:center;background:var(--soft);border:2px dashed var(--acc);border-radius:16px;padding:12px 14px;margin:0 0 14px}
+.pager .pz{font-size:30px;animation:buzz 2.4s infinite}
+.pager b{display:block}.pager small{opacity:.8;font-size:13.5px;line-height:1.4;display:block}
+@keyframes buzz{0%,86%,100%{transform:none}88%{transform:rotate(-14deg)}92%{transform:rotate(14deg)}96%{transform:rotate(-8deg)}}
+.ring{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;animation:rbg .9s infinite alternate}
+@keyframes rbg{from{background:#e8603c}to{background:#b8361a}}
+.rbox{text-align:center;color:#fff;max-width:420px}
+.rbox .bell{font-size:90px;animation:buzz .9s infinite}
+.rbox h2{font-size:clamp(34px,9vw,52px);margin:6px 0}
+.rbox p{font-size:20px;margin:6px 0}
+.rbox .rn{font-size:30px;font-weight:700;direction:ltr;background:#fff3;border-radius:14px;padding:4px 18px;display:inline-block}
+.rbox button{margin-top:22px;background:#fff;color:#b8361a;border:0;border-radius:16px;padding:16px 34px;font:inherit;font-size:20px;font-weight:700;min-height:58px}
+.track li.cx i{background:#d33;border-color:#d33;color:#fff}
 .del{background:var(--soft);border-radius:16px;padding:12px;margin:12px 0}
 .del h4{margin:0 0 2px;font-size:16px}
 #map{height:240px;border-radius:12px;overflow:hidden;background:var(--line);position:relative;z-index:0;margin-top:6px}
@@ -326,9 +341,10 @@ textarea.note{width:100%;min-height:70px;border:1.5px solid var(--line);border-r
 <h3 class="dh" data-t="thanks">وصلنا طلبك!</h3>
 <p class="dn"><span data-t="ono">رقم الطلب</span> <b id="ono"></b></p>
 <ol class="track" id="track"></ol>
+<div class="pager" id="pagerCard" hidden><span class="pz">📳</span><div><b data-t="pg1">جهاز الانتظار شغّال</b><small data-t="pg2">خلّ هالصفحة مفتوحة، وبيرن جوالك أول ما يجهز طلبك.</small></div></div>
 <div class="rcpt" id="rcpt"></div>
 <a class="help" id="help" target="_blank" rel="noopener" data-t="help">عندك ملاحظة على طلبك؟ كلمنا واتساب</a>
-<p class="demo" data-t="demo">نموذج تجريبي: في نسخة الكافيه الحقيقية يوصل الطلب مباشرة على شاشة الكاشير ولوحة الطلبات، وتتحدث حالته لحظة بلحظة.</p>
+<p class="demo" id="demoP" data-t="demo">نموذج تجريبي: في نسخة الكافيه الحقيقية يوصل الطلب مباشرة على شاشة الكاشير ولوحة الطلبات، وتتحدث حالته لحظة بلحظة.</p>
 <button class="go" id="again" data-t="again">طلب جديد</button>
 </div>
 </div>
@@ -346,6 +362,7 @@ textarea.note{width:100%;min-height:70px;border:1.5px solid var(--line);border-r
 </div>
 </div>
 
+<div class="ring" id="ring" hidden role="alertdialog" aria-labelledby="rh"><div class="rbox"><div class="bell">🔔</div><h2 id="rh" data-t="rg1">طلبك جاهز!</h2><p><span class="rn" id="ringNo"></span></p><p data-t="rg2">تفضّل استلمه من الكاونتر</p><button id="ringOk" data-t="rg3">استلمته 👍</button></div></div>
 <script>
 {
 const WA='966555000000';
@@ -367,7 +384,7 @@ notes:['ملاحظات','Notes'],ph:['مثلًا: بدون كريمة، أو ا�
 empty:['السلة فاضية، أضف من المنيو.','Your order is empty. Add from the menu.'],added:['✓ أضفنا','✓ Added'],inorder:['في طلبك','in order'],add:['أضف','Add'],
 hi:['السلام عليكم، أبي أطلب:','Hello, I would like to order:'],dk:['الوضع الليلي','Dark mode'],next:['متابعة الطلب','Continue'],back:['→ رجوع للسلة','← Back to cart'],name:['الاسم','Name'],phone:['رقم الجوال','Mobile number'],otype:['طريقة الاستلام','How to receive'],addr2:['عنوان التوصيل','Delivery address'],table:['رقم الطاولة','Table number'],when:['الوقت','Time'],pay:['الدفع','Payment'],confirm:['تأكيد الطلب','Confirm order'],thanks:['وصلنا طلبك!','Order received!'],ono:['رقم الطلب','Order no.'],demo:['نموذج تجريبي: في نسخة الكافيه الحقيقية يوصل الطلب مباشرة على شاشة الكاشير ولوحة الطلبات، وتتحدث حالته لحظة بلحظة.','Demo: in a real café version the order goes straight to the cashier screen and orders dashboard, with live status updates.'],again:['طلب جديد','New order'],
 e_name:['اكتب اسمك','Enter your name'],sup_h:['الدعم عبر واتساب','WhatsApp support'],sup_p:['للاستفسارات والاقتراحات والشكاوى. الطلبات تتم من المنيو مباشرة.','For questions, suggestions and complaints. Orders are placed from the menu.'],w1:['استفسار','Question'],w2:['اقتراح','Suggestion'],w3:['شكوى','Complaint'],help:['عندك ملاحظة على طلبك؟ كلمنا واتساب','Something about your order? Chat with us'],m1:['السلام عليكم، عندي استفسار:','Hello, I have a question:'],m2:['السلام عليكم، عندي اقتراح:','Hello, I have a suggestion:'],m3:['السلام عليكم، عندي شكوى:','Hello, I have a complaint:'],m4:['السلام عليكم، بخصوص طلبي رقم','Hello, about my order no.'],e_phone:['اكتب رقم جوال صحيح يبدأ بـ 05','Enter a valid mobile number starting with 05'],e_addr:['اكتب عنوان التوصيل','Enter the delivery address'],e_table:['اكتب رقم الطاولة','Enter your table number'],
-s1:['استلمنا طلبك','Order received'],s2:['يتحضّر الحين','Being prepared'],s3:['جاهز','Ready'],eta:['الوقت المتوقع','Estimated time'],min:['دقيقة','min'],lt:['الوضع النهاري','Light mode'],note1:['ملاحظة','Note'],brand:['سُرى','Sura'],d_h:['وين نوصّل طلبك؟','Where should we deliver?'],d_hint:['اضغط على الخريطة أو اسحب الدبوس لباب بيتك بالضبط.','Tap the map or drag the pin to your exact door.'],d_loc:['📍 حدد موقعي تلقائيًا','📍 Use my location'],d_dist:['المسافة','Distance'],d_fee:['رسوم التوصيل','Delivery fee'],d_time:['يوصلك خلال','Arrives in'],d_speed:['نوع التوصيل','Delivery speed'],d_area:['الحي','District'],d_street:['الشارع','Street'],d_bldg:['رقم المبنى / الشقة','Building / apt no.'],d_land:['علامة مميزة (اختياري)','Landmark (optional)'],d_hand:['طريقة التسليم','Handover'],d_drv:['ملاحظة للمندوب (اختياري)','Note for the driver (optional)'],s4:['مع المندوب في الطريق','Out for delivery'],s5:['وصل طلبك','Delivered'],addr3:['العنوان','Address']
+s1:['استلمنا طلبك','Order received'],s2:['يتحضّر الحين','Being prepared'],s3:['جاهز','Ready'],eta:['الوقت المتوقع','Estimated time'],min:['دقيقة','min'],lt:['الوضع النهاري','Light mode'],note1:['ملاحظة','Note'],brand:['سُرى','Sura'],tb1:['أنت على طاولة','You are at table'],tb2:['اطلب من جوالك، وبيرن جوالك لما يجهز طلبك','order from your phone and it will ring when your order is ready'],pg1:['جهاز الانتظار شغّال','Your pager is on'],pg2:['خلّ هالصفحة مفتوحة، وبيرن جوالك أول ما يجهز طلبك.','Keep this page open, your phone will ring as soon as your order is ready.'],rg1:['طلبك جاهز!','Your order is ready!'],rg2:['تفضّل استلمه من الكاونتر','Please pick it up at the counter'],rg3:['استلمته 👍','Got it 👍'],s0:['بانتظار تأكيد الكاشير','Waiting for the cashier'],cx:['انلغى الطلب، كلمنا واتساب','Order cancelled, chat with us'],d_h:['وين نوصّل طلبك؟','Where should we deliver?'],d_hint:['اضغط على الخريطة أو اسحب الدبوس لباب بيتك بالضبط.','Tap the map or drag the pin to your exact door.'],d_loc:['📍 حدد موقعي تلقائيًا','📍 Use my location'],d_dist:['المسافة','Distance'],d_fee:['رسوم التوصيل','Delivery fee'],d_time:['يوصلك خلال','Arrives in'],d_speed:['نوع التوصيل','Delivery speed'],d_area:['الحي','District'],d_street:['الشارع','Street'],d_bldg:['رقم المبنى / الشقة','Building / apt no.'],d_land:['علامة مميزة (اختياري)','Landmark (optional)'],d_hand:['طريقة التسليم','Handover'],d_drv:['ملاحظة للمندوب (اختياري)','Note for the driver (optional)'],s4:['مع المندوب في الطريق','Out for delivery'],s5:['وصل طلبك','Delivered'],addr3:['العنوان','Address']
 };
 const cur$=()=>w('ر.س','SAR');
 function addr0(){return [$('fdist').value.trim(),$('fstreet').value.trim(),$('fbldg').value.trim()&&'مبنى '+$('fbldg').value.trim(),$('fland').value.trim()].filter(Boolean).join('، ')}
@@ -378,7 +395,7 @@ let ck={ot:0,wh:0,py:1,ds:0,ho:0};
 // موقع الكافيه على الخريطة (غيّره لإحداثيات الكافيه الحقيقية)
 let CAFE=[18.2164,42.5053];
 // نموذج تجريبي: إذا العميل بعيد، ننقل الكافيه قريب منه عشان يقدر يجرب التوصيل من أي مدينة
-const DEMO=true;let cafeM,ring;
+const DEMO=true;let cafeM,cRing;
 // رسوم التوصيل: أساسي لأول ٣ كم، وبعدها لكل كم، وأقصى نطاق، ورسوم السريع، والتوصيل العادي مجاني فوق هذا المبلغ
 const DEL={base:7,baseKm:3,perKm:2,maxKm:15,fast:6,free:80};
 const DS=[['توصيل عادي','Standard'],['توصيل سريع','Express']];
@@ -390,13 +407,13 @@ map=window.L.map('map').setView(CAFE,13);
 let te=0;window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).on('tileerror',()=>{if(++te===6)$('locMsg').textContent=w('صور الخريطة ما تحمّلت، جرّب تحدّث الصفحة','Map images did not load, try refreshing')}).addTo(map);
 const ic=(c,t)=>window.L.divIcon({className:'',html:`<div class="pin ${c}">${t}</div>`,iconSize:[36,36],iconAnchor:[18,18]});
 cafeM=window.L.marker(CAFE,{icon:ic('cafe','☕'),keyboard:false}).addTo(map).bindTooltip(w('كافيه سُرى','Sura Café'));
-ring=window.L.circle(CAFE,{radius:DEL.maxKm*1000,color:'#e8603c',weight:1,fillOpacity:.04,interactive:false}).addTo(map);
+cRing=window.L.circle(CAFE,{radius:DEL.maxKm*1000,color:'#e8603c',weight:1,fillOpacity:.04,interactive:false}).addTo(map);
 you=window.L.marker(CAFE,{icon:ic('you','🏠'),draggable:true,opacity:0}).addTo(map);
 you.on('dragend',()=>setDest(you.getLatLng()));map.on('click',e=>setDest(e.latlng));
 [100,300,700,1500].forEach(t=>setTimeout(()=>map.invalidateSize(),t));if(window.ResizeObserver)new ResizeObserver(()=>map.invalidateSize()).observe($('map'))}).catch(()=>{mapFail=true;$('map').classList.add('nomap');$('map').textContent=w('ما قدرنا نحمّل الخريطة. اكتب عنوانك بالتفصيل تحت.','The map could not load. Type your full address below.')})}
 function km(a,b){const r=Math.PI/180,x=Math.sin((b[0]-a[0])*r/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin((b[1]-a[1])*r/2)**2;return 6371*2*Math.asin(Math.sqrt(x))*1.3}
 function setDest(ll){dest=[+ll.lat.toFixed(6),+ll.lng.toFixed(6)];
-if(DEMO&&km(CAFE,dest)>DEL.maxKm){CAFE=[dest[0]+0.02,dest[1]+0.02];cafeM.setLatLng(CAFE);ring.setLatLng(CAFE);map.fitBounds([CAFE,dest],{padding:[40,40]});setTimeout(()=>$('locMsg').textContent=w('نموذج تجريبي: حطينا الكافيه قريب منك عشان تجرب التوصيل','Demo: we placed the café near you so you can try delivery'),900)}you.setLatLng(ll).setOpacity(1);map.panTo(ll);delInfo();rgeo()}
+if(DEMO&&km(CAFE,dest)>DEL.maxKm){CAFE=[dest[0]+0.02,dest[1]+0.02];cafeM.setLatLng(CAFE);cRing.setLatLng(CAFE);map.fitBounds([CAFE,dest],{padding:[40,40]});setTimeout(()=>$('locMsg').textContent=w('نموذج تجريبي: حطينا الكافيه قريب منك عشان تجرب التوصيل','Demo: we placed the café near you so you can try delivery'),900)}you.setLatLng(ll).setOpacity(1);map.panTo(ll);delInfo();rgeo()}
 function sub(){return lines.reduce((s,l)=>s+unit(l)*l.q,0)}
 function dcalc(){if(ck.ot!==2)return {fee:0};if(!dest)return {fee:null};const d=km(CAFE,dest);if(d>DEL.maxKm)return {d,out:true,fee:null};
 let fee=DEL.base+Math.max(0,Math.ceil(d-DEL.baseKm))*DEL.perKm;if(sub()>=DEL.free)fee=0;if(ck.ds===1)fee+=DEL.fast;
@@ -513,12 +530,30 @@ $('next').onclick=()=>{if(!lines.length)return;form();step(2);$('fname').focus()
 $('back').onclick=()=>step(1);
 function bad(id,msg){const el=$(id);el.classList.remove('bad');void el.offsetWidth;el.classList.add('bad');el.focus();$('err').textContent=msg;return false}
 let tk=[],lastNo='';
+const TBL=(new URLSearchParams(location.search).get('table')||'').replace(/\D/g,'').slice(0,3);
+let actx,wl,ringT,trackT,ord=null,lastIdx=-1;
+function tone(){if(!actx)return;let t=actx.currentTime;for(const f of [988,1319,988,1319]){const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.6,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.2);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.22);t+=.24}}
+async function wake(){try{wl=await navigator.wakeLock.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ord&&!$('pagerCard').hidden)wake()});
+function ring(){if(!$('ring').hidden)return;$('ringNo').textContent='#'+ord.no;$('ring').hidden=false;$('ringOk').focus();let n=0;const go=()=>{tone();navigator.vibrate&&navigator.vibrate([400,200,400]);document.title=(n%2?'🔔 ':'')+w('طلبك جاهز!','Your order is ready!');if(++n>40)stopRing()};go();ringT=setInterval(go,1600)}
+function stopRing(){clearInterval(ringT);$('ring').hidden=true;document.title=L?'Sura Café':'كافيه سُرى';try{wl&&wl.release()}catch(e){}}
+$('ringOk').onclick=()=>{stopRing();$('pagerCard').hidden=true};
+function showStep(j,label){const n=ord.steps.length;if(j<lastIdx)return;lastIdx=j;for(let k=0;k<n;k++){const li=$('tr'+k);li.classList.toggle('on',k<=j);li.classList.toggle('now',k===j&&j<n-1);li.classList.remove('cx')}
+$('tr0').querySelector('span').textContent=w(...(label||ord.steps[0]));if(!ord.del&&j===n-1&&ord.pager)ring();if(j===n-1)$('pagerCard').hidden=true}
+const SMAP={'ينتظر التأكيد':0,'جديد':0,'قيد التحضير':1,'جاهز':2,'مع المندوب':2,'تم التسليم':3};
+function liveSt(st){if(st==='ملغي'){clearInterval(trackT);const li=$('tr0');li.classList.add('on','cx');li.querySelector('span').textContent=w(...T.cx);$('pagerCard').hidden=true;return}
+let j=SMAP[st];if(j==null)return;if(ord.del){if(st==='جاهز')j=1}else j=Math.min(j,2);showStep(j,st==='ينتظر التأكيد'?T.s0:null)}
+function startTrack(){let live=false;clearInterval(trackT);if(!ORDER_URL)return;
+const q=async()=>{try{const r=await fetch(ORDER_URL+'?'+new URLSearchParams({action:'track',no:ord.no,ph:ord.ph}),{cache:'no-store'});const j=JSON.parse(await r.text());
+if(!live){live=true;tk.forEach(clearTimeout);tk=[];$('demoP').hidden=true;lastIdx=-1;showStep(0,ord.tbl?T.s0:null)}if(j.ok)liveSt(j.st)}catch(e){if(!live)clearInterval(trackT)}};
+setTimeout(q,2500);trackT=setInterval(q,6000)}
 function wa(){const u=t=>`https://wa.me/${WA}?text=${encodeURIComponent(t)}`;$('wa1').href=u(w(...T.m1));$('wa2').href=u(w(...T.m2));$('wa3').href=u(w(...T.m3));$('help').href=u(`${w(...T.m4)} #${lastNo}`)}
 $('step2').onsubmit=e=>{e.preventDefault();$('err').textContent='';for(const id of ['fname','fphone','fdist','fbldg','ftable'])$(id).classList.remove('bad');
 const nm=$('fname').value.trim(),ph=$('fphone').value.replace(/[\s-]/g,'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
 if(!nm)return bad('fname',w(...T.e_name));if(!/^05\d{8}$/.test(ph))return bad('fphone',w(...T.e_phone));
 const dc=dcalc();if(ck.ot===2){if(!dest&&!mapFail){$('map').scrollIntoView({behavior:'smooth',block:'center'});$('err').textContent=w('حدد موقعك على الخريطة','Pick your location on the map');return}
 if(dc.out)return bad('fdist',w('موقعك خارج نطاق التوصيل','Your location is outside our delivery area'));if(!$('fdist').value.trim())return bad('fdist',w('اكتب اسم الحي','Enter your district'));if(!$('fbldg').value.trim())return bad('fbldg',w('اكتب رقم المبنى أو الشقة','Enter the building or apartment number'))}if(ck.ot===1&&!$('ftable').value.trim())return bad('ftable',w(...T.e_table));
+try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}
 const no='S-'+(1000+Math.floor(Math.random()*9000));$('ono').textContent='#'+no;lastNo=no;wa();
 let sum=0;const rows=lines.map(l=>{sum+=unit(l)*l.q;return [`${w(...menu[l.i].n)} × ${l.q}`,`${unit(l)*l.q} ${cur$()}`]});
 const eta=ck.ot===2?dc.t||40:[10,15,30][ck.wh],fee=dc.fee||0,tot=sum+fee;
@@ -526,17 +561,19 @@ const addr=ck.ot===2?[$('fdist').value.trim(),$('fstreet').value.trim(),$('fbldg
 rows.push([w(...T.otype),w(...OT[ck.ot])+(ck.ot===2?' · '+w(...DS[ck.ds]):'')]);if(ck.ot===2)rows.push([w(...T.addr3),addr],[w(...T.d_hand),w(...HO[ck.ho])],[w(...T.d_fee),fee?`${fee} ${cur$()}`:w('مجاني','Free')]);
 rows.push([w(...T.pay),w(...PY[ck.py])],[w(...T.eta),`${eta} ${w(...T.min)}`],[w(...T.total),`${tot} ${cur$()}`]);
 const R=$('rcpt');R.textContent='';for(const [a,b] of rows){const d=document.createElement('div');const x=document.createElement('span');x.textContent=a;const y=document.createElement('b');y.textContent=b;d.append(x,y);R.append(d)}
-const st=ck.ot===2?[T.s1,T.s2,T.s4,T.s5]:[T.s1,T.s2,T.s3],n=st.length;$('track').innerHTML=st.map((s,j)=>`<li id="tr${j}"><i>${j+1}</i><span>${w(...s)}</span></li>`).join('');
-step(3);tk.forEach(clearTimeout);tk=[];st.forEach((_,j)=>tk.push(setTimeout(()=>{for(let k=0;k<n;k++){$('tr'+k).classList.toggle('on',k<=j);$('tr'+k).classList.toggle('now',k===j&&j<n-1)}},[300,3500,8000,13000][j])));
+const st=ck.ot===2?[T.s1,T.s2,T.s4,T.s5]:[T.s1,T.s2,T.s3];$('track').innerHTML=st.map((s,j)=>`<li id="tr${j}"><i>${j+1}</i><span>${w(...s)}</span></li>`).join('');
+ord={no,ph:ph.slice(-4),del:ck.ot===2,tbl:ck.ot===1,pager:ck.ot!==2,steps:st};lastIdx=-1;stopRing();$('pagerCard').hidden=!ord.pager;$('demoP').hidden=false;if(ord.pager)wake();
+step(3);tk.forEach(clearTimeout);tk=[];st.forEach((_,j)=>tk.push(setTimeout(()=>showStep(j),[300,3500,8000,13000][j])));startTrack();
 if(ORDER_URL){const items=lines.map(l=>{const s=summary(l,0);return `${menu[l.i].n[0]} × ${l.q}${s?` (${s})`:''}`}).join(' | ');
 fetch(ORDER_URL,{method:'POST',mode:'no-cors',body:JSON.stringify({no,name:nm,phone:ph,items,type:OT[ck.ot][0]+(ck.ot===2?' - '+DS[ck.ds][0]:''),place:ck.ot===2?[addr0(),'التسليم: '+HO[ck.ho][0],$('fdrv').value.trim()&&'للمندوب: '+$('fdrv').value.trim(),dc.d!=null&&dc.d.toFixed(1)+' كم','رسوم التوصيل: '+fee,dest&&`https://maps.google.com/?q=${dest[0]},${dest[1]}`].filter(Boolean).join(' | '):ck.ot===1?'طاولة '+$('ftable').value.trim():'',when:WH[ck.wh][0],pay:PY[ck.py][0],total:tot})}).catch(()=>{})}
 lines=[];menu.forEach((_,i)=>sync(i));render()};
-$('again').onclick=()=>{tk.forEach(clearTimeout);$('sheet').classList.remove('on');step(1);$('step2').reset()};
+$('again').onclick=()=>{tk.forEach(clearTimeout);clearInterval(trackT);stopRing();ord=null;$('sheet').classList.remove('on');step(1);$('step2').reset()};
 $('fbar').onclick=()=>{step(1);$('sheet').classList.add('on')};
 $('openCart').onclick=()=>{step(1);$('sheet').classList.add('on')};
 $('closeCart').onclick=()=>$('sheet').classList.remove('on');
 $('closeCust').onclick=()=>$('cust').classList.remove('on');
 for(const id of ['sheet','cust'])$(id).onclick=e=>{if(e.target.id===id)$(id).classList.remove('on')};
+if(TBL){ck.ot=1;$('ftable').value=$('ftable').defaultValue=TBL;$('ftable').readOnly=true;$('tblN').textContent=TBL;$('tblbar').hidden=false}
 lang();
 }
 </script>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>شاشة الطلبات · سُرى</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:#1c120c;color:#f3e6d6;font:16px/1.4 "Readex Pro",Tahoma,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 4vw;border-bottom:1px solid #3d2b1f}
+.brand{font-size:clamp(28px,4vw,48px);font-weight:700}.brand span{color:#e8603c}
+#clock{font-size:clamp(20px,2.4vw,32px);opacity:.8;direction:ltr}
+main{flex:1;display:grid;grid-template-columns:1fr 1.3fr;gap:3vw;padding:3vw 4vw}
+h2{font-size:clamp(22px,3vw,40px);margin:0 0 2vw;display:flex;align-items:center;gap:12px}
+.ready h2{color:#3ddc84}
+.nums{display:flex;flex-wrap:wrap;gap:1.4vw;align-content:flex-start}
+.n{font-weight:700;direction:ltr;border-radius:18px;padding:.4em .8em;font-size:clamp(26px,3.6vw,54px)}
+.prep .n{background:#2c1e15;color:#f3e6d6aa}
+.ready .n{background:#1f9d55;color:#fff;box-shadow:0 6px 24px #1f9d5555}
+.ready .n.new{animation:pop 1s 5}
+@keyframes pop{50%{transform:scale(1.12);box-shadow:0 0 0 14px #3ddc8444}}
+.empty{opacity:.4;font-size:clamp(18px,2vw,26px)}
+footer{padding:12px 4vw;opacity:.6;font-size:clamp(14px,1.4vw,20px);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.start{position:fixed;inset:0;background:#1c120ce6;display:grid;place-items:center;z-index:5}
+.start button{font:inherit;font-size:24px;font-weight:700;background:#e8603c;color:#fff;border:0;border-radius:18px;padding:20px 36px;cursor:pointer}
+.start p{text-align:center;opacity:.75}
+@media (max-width:700px){main{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header><div class="brand">سُر<span>ى</span></div><div id="clock"></div></header>
+<main>
+<section class="prep"><h2>👨‍🍳 يتحضّر</h2><div class="nums" id="prep"></div></section>
+<section class="ready"><h2>✅ جاهز، تفضّل استلمه</h2><div class="nums" id="ready"></div></section>
+</main>
+<footer><span>اطلب من جوالك: امسح الباركود اللي على طاولتك</span><span id="mode"></span></footer>
+<div class="start" id="start"><div><button id="go">▶ شغّل الشاشة</button><p>تنفتح بملء الشاشة ويشتغل صوت التنبيه</p></div></div>
+<script>
+{
+const ORDER_URL='https://script.google.com/macros/s/AKfycbyOY4X0WPw_jp_a7Vjkqm9awXRnQpEfAxjTJIkdqD3T_6ihhSZJkKIrLvW88Jzegbqe/exec';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let actx,seen=new Set(),first=true,demo=false,dr=[];
+function chime(){if(!actx)return;let t=actx.currentTime;for(const f of [659,880,1319]){const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.5);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.55);t+=.18}}
+function draw(rows){const prep=rows.filter(r=>r.st!=='جاهز'),ready=rows.filter(r=>r.st==='جاهز');let nw=0;
+$('prep').innerHTML=prep.length?prep.map(r=>`<span class="n">${esc(r.no)}</span>`).join(''):'<span class="empty">—</span>';
+$('ready').innerHTML=ready.length?ready.map(r=>{const isNew=!seen.has(r.no);if(isNew){seen.add(r.no);if(!first)nw++}return `<span class="n${isNew&&!first?' new':''}">${esc(r.no)}</span>`}).join(''):'<span class="empty">—</span>';
+first=false;if(nw)chime()}
+async function load(){if(demo)return demoTick();try{const r=await fetch(ORDER_URL+'?action=board',{cache:'no-store'});const j=JSON.parse(await r.text());if(j.ok){$('mode').textContent='';draw(j.rows)}}catch(e){demo=true;$('mode').textContent='وضع تجريبي';demoTick()}}
+function demoTick(){if(!dr.length)dr=[{no:'S-4821',st:'جاهز'},{no:'S-3307',st:'قيد التحضير'},{no:'S-5190',st:'قيد التحضير'}];
+const p=dr.find(r=>r.st==='قيد التحضير');if(p&&Math.random()<.5)p.st='جاهز';if(Math.random()<.5)dr.push({no:'S-'+(1000+Math.floor(Math.random()*9000)),st:'قيد التحضير'});
+while(dr.filter(r=>r.st==='جاهز').length>6)dr.splice(dr.findIndex(r=>r.st==='جاهز'),1);draw(dr)}
+setInterval(()=>{$('clock').textContent=new Date().toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit'})},1000);
+$('go').onclick=async()=>{try{actx=new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}try{await document.documentElement.requestFullscreen()}catch(e){}try{await navigator.wakeLock.request('screen')}catch(e){}$('start').hidden=true;chime()};
+load();setInterval(load,5000);
+}
+</script>
+</body>
+</html>

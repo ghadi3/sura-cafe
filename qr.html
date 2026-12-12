@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>باركود الطاولات · سُرى</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7efe4;--ink:#2a1a12;--acc:#e8603c;--soft:#ead9c4;--line:#dcc6ad}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Readex Pro",Tahoma,sans-serif}
+.bar{max-width:900px;margin:0 auto;padding:20px 16px}
+h1{margin:0 0 4px;font-size:26px}
+.bar p{margin:0 0 14px;opacity:.75}
+.ctl{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+label{display:grid;gap:4px;font-weight:600;font-size:14px}
+input{font:inherit;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;color:var(--ink);min-height:46px}
+#n{width:110px}#u{width:min(420px,80vw);direction:ltr}
+button{font:inherit;background:var(--acc);color:#fff;border:0;border-radius:12px;padding:10px 20px;font-weight:700;min-height:46px;cursor:pointer}
+.sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;max-width:900px;margin:0 auto;padding:0 16px 40px}
+.card{background:#fff;border-radius:22px;padding:22px 18px;text-align:center;border:2px solid var(--soft);break-inside:avoid;page-break-inside:avoid}
+.brand{font-size:34px;font-weight:700;line-height:1}
+.brand span{color:var(--acc)}
+.t1{font-weight:600;margin:8px 0 12px}
+.qr{width:180px;height:180px;margin:0 auto;display:grid;place-items:center}
+.qr img,.qr canvas{width:180px!important;height:180px!important}
+.tbl{margin:14px auto 4px;background:var(--ink);color:#fff;border-radius:999px;padding:6px 22px;display:inline-block;font-weight:700;font-size:20px}
+.t2{font-size:13px;opacity:.75;margin-top:6px}
+@media print{.bar{display:none}body{background:#fff}.sheet{grid-template-columns:repeat(2,1fr);padding:0;gap:10mm}.card{border:1.5px dashed #bbb}@page{size:A4;margin:12mm}}
+</style>
+</head>
+<body>
+<div class="bar">
+<h1>🔳 باركود الطاولات</h1>
+<p>اطبع البطاقات وحط كل وحدة على طاولتها. العميل يمسحها بجواله، وينفتح له المنيو ورقم طاولته مكتوب لحاله.</p>
+<div class="ctl">
+<label>عدد الطاولات<input id="n" type="number" min="1" max="60" value="12"></label>
+<label>رابط الموقع<input id="u" value="https://ghadi3.github.io/sura-cafe/"></label>
+<button id="mk">تحديث</button>
+<button id="pr" style="background:var(--ink)">🖨 اطبع</button>
+</div>
+</div>
+<div class="sheet" id="sheet"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+function make(){const n=Math.max(1,Math.min(60,+$('n').value||1));let u=$('u').value.trim()||location.href.replace(/qr\.html.*$/,'');if(!/\/$/.test(u)&&!/\.html$/.test(u))u+='/';
+$('sheet').innerHTML='';for(let i=1;i<=n;i++){const link=u+'?table='+i,c=document.createElement('div');c.className='card';
+c.innerHTML=`<div class="brand">سُر<span>ى</span></div><div class="t1">امسح واطلب من طاولتك</div><div class="qr"></div><div class="tbl">طاولة ${i}</div><div class="t2">وبيرن جوالك أول ما يجهز طلبك 🔔</div>`;
+$('sheet').append(c);const q=c.querySelector('.qr');
+if(window.QRCode){new QRCode(q,{text:link,width:360,height:360,colorDark:'#2a1a12',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});q.title=link}
+else{const im=new Image();im.alt='باركود طاولة '+i;im.src='https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=0&data='+encodeURIComponent(link);q.append(im)}}}
+$('mk').onclick=make;$('pr').onclick=()=>print();make();
+}
+</script>
+</body>
+</html>
