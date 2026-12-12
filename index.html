@@ -557,7 +557,7 @@ function startTrack(){let live=false;clearInterval(trackT);if(!ORDER_URL)return;
 const q=async()=>{try{const r=await fetch(ORDER_URL+'?'+new URLSearchParams({action:'track',no:ord.no,ph:ord.ph}),{cache:'no-store'});const j=JSON.parse(await r.text());
 if(!live){live=true;tk.forEach(clearTimeout);tk=[];$('demoP').hidden=true;lastIdx=-1;showStep(0,ord.cash?T.s0p:ord.tbl?T.s0:null)}if(j.ok)liveSt(j.st)}catch(e){if(!live)clearInterval(trackT)}};
 setTimeout(q,2500);trackT=setInterval(q,6000)}
-function wa(){const u=t=>`https://wa.me/${WA}?text=${encodeURIComponent(t)}`;$('wa1').href=u(w(...T.m1));$('wa2').href=u(w(...T.m2));$('wa3').href=u(w(...T.m3));$('help').href=u(`${w(...T.m4)} #${lastNo}`)}
+function wa(){const u=(tag,t)=>`https://wa.me/${WA}?text=${encodeURIComponent(`📌 ${tag}\n${t}`)}`;$('wa1').href=u('سُرى · استفسار',w(...T.m1));$('wa2').href=u('سُرى · اقتراح',w(...T.m2));$('wa3').href=u('سُرى · شكوى',w(...T.m3));$('help').href=u('سُرى · مساعدة في طلب',`${w(...T.m4)} #${lastNo}`)}
 $('step2').onsubmit=e=>{e.preventDefault();$('err').textContent='';for(const id of ['fname','fphone','fdist','fbldg','ftable'])$(id).classList.remove('bad');
 const nm=$('fname').value.trim(),ph=$('fphone').value.replace(/[\s-]/g,'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
 if(!nm)return bad('fname',w(...T.e_name));if(!/^05\d{8}$/.test(ph))return bad('fphone',w(...T.e_phone));
