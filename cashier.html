@@ -186,11 +186,12 @@ async function enter(p,auto){$('perr').textContent='';pin=p;
 if(!auto){actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume();beep(1)}
 let j;try{j=await api({action:'list',pin})}catch(e){j={notjson:true}}
 if(j.ok){try{localStorage.setItem('sura-pin',pin)}catch(e){}$('gate').hidden=true;$('app').hidden=false;wake();rows=j.rows.filter(r=>r.no);check();poll=setInterval(load,7000);return}
-if(j.err==='pin'){$('perr').textContent='الرمز غلط';$('pin').select();return}
+if(j.err==='pin'&&pin!==DEMO_PIN){$('perr').textContent='الرمز غلط';$('pin').select();return}
 if(pin!==DEMO_PIN){$('perr').textContent='الرمز غلط';$('phint').textContent='للتجربة اكتب 1234';return}
 $('gate').hidden=true;$('app').hidden=false;wake();demoStart()}
 $('pinForm').onsubmit=e=>{e.preventDefault();const p=$('pin').value.trim();if(!p){$('perr').textContent='اكتب الرمز';return}enter(p)};
 let saved='';try{saved=localStorage.getItem('sura-pin')||''}catch(e){}
+// 1234 يفتح دائمًا الوضع التجريبي للزوار، فلا تستخدمه رمزًا حقيقيًا
 $('phint').textContent='بعد الدخول بيرن الجهاز مع كل طلب جديد، خلّ الشاشة مفتوحة.';
 if(saved){$('pin').value=saved}
 }
