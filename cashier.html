@@ -127,7 +127,7 @@ const DN=['نورة','عبدالله','ريم','فهد','سارة','خالد','�
 const DI=[['V60 × 1 (إثيوبي، حار، متوسط)','لاتيه × 2 (حليب شوفان، سكر خفيف)'],['قهوة سعودية × 1','تمر × 1'],['آيس لاتيه × 1 (ثلج قليل)','كيكة تمر × 1 (حار)'],['كورتادو × 1','كوكيز × 2']];
 let dn=0;
 function fake(st,type,place,ago){const it=DI[dn%DI.length],n=DN[dn%DN.length];dn++;
-return {no:'S-'+(2000+Math.floor(Math.random()*7000)),t:Date.now()-ago*60000,name:n,phone:'05'+String(Math.floor(1e7+Math.random()*9e7)),items:it.join(' | '),type,place,when:'بأسرع وقت',pay:['مدى عند الاستلام','كاش عند الاستلام','Apple Pay'][dn%3],total:30+dn*7%40,st}}
+return {no:'S-'+(2000+Math.floor(Math.random()*7000)),t:Date.now()-ago*60000,name:n,phone:'05'+String(Math.floor(1e7+Math.random()*9e7)),items:it.join(' | '),type,place,when:'بأسرع وقت',pay:/طاولة/.test(type)?(dn%2?'Apple Pay':'عند الكاشير (كاش أو شبكة)'):['مدى عند الاستلام','كاش عند الاستلام','Apple Pay'][dn%3],total:30+dn*7%40,st}}
 const DADDR='حي المنسك، شارع الأمير سلطان، مبنى 12 | التسليم: اتركه عند الباب | للمندوب: الباب البني | 4.2 كم | رسوم التوصيل: 9 | https://maps.google.com/?q=18.2164,42.5053';
 function demoStart(){demo=true;$('demoNote').hidden=false;
 rows=[fake('جديد','توصيل - توصيل عادي',DADDR,3),fake('ينتظر التأكيد','على الطاولة','طاولة 5',1),fake('قيد التحضير','استلام من الكافيه','',6),fake('جاهز','على الطاولة','طاولة 2',9)];
@@ -146,19 +146,19 @@ try{const j=await api({action:'set',pin,no,st});if(!j.ok)throw 0;toast(`✓ ${no
 /* ---------- الرسم ---------- */
 function ago(t){const m=Math.max(0,Math.round((Date.now()-t)/60000));return m<1?'الحين':m<60?`قبل ${m} د`:`قبل ${Math.floor(m/60)} س`}
 function wa(p){p=String(p).replace(/\D/g,'');return p.startsWith('05')?'966'+p.slice(1):p}
-function card(r){const s=ST.indexOf(r.st),isDel=/توصيل/.test(r.type),isTbl=/طاولة/.test(r.type),parts=String(r.place||'').split(' | '),map=parts.find(x=>/^https:\/\/maps\.google\.com\//.test(x)),info=parts.filter(x=>x&&x!==map);
+function card(r){const cash=/كاشير/.test(r.pay),s=ST.indexOf(r.st),isDel=/توصيل/.test(r.type),isTbl=/طاولة/.test(r.type),parts=String(r.place||'').split(' | '),map=parts.find(x=>/^https:\/\/maps\.google\.com\//.test(x)),info=parts.filter(x=>x&&x!==map);
 const tag=isDel?`<span class="tag del">🛵 ${esc(r.type.replace('توصيل - ',''))}</span>`:isTbl?`<span class="tag tbl">🪑 ${esc(r.place||'طاولة')}</span>`:`<span class="tag">🛍 استلام</span>`;
 const items=String(r.items||'').split(' | ').map(x=>{const m=x.match(/^(.*?)( \((.*)\))?$/);return `<li>${esc(m[1])}${m[3]?`<small>${esc(m[3])}</small>`:''}</li>`}).join('');
 let links='';if(isDel){const msg=`طلب سُرى ${r.no}\nالعميل: ${r.name} ${r.phone}\n${info.join('\n')}\n${map||''}\nالمجموع: ${r.total} ر.س · ${r.pay}`;
 links=`<div class="addr">${info.map(x=>`<p>${esc(x)}</p>`).join('')}</div><div class="links">${map?`<a href="${esc(map)}" target="_blank" rel="noopener">📍 الخريطة</a>`:''}<a href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">🛵 أرسل للمندوب</a></div>`}
 const W=`<a href="https://wa.me/${wa(r.phone)}" target="_blank" rel="noopener" class="hb" style="min-height:32px;padding:2px 10px">واتساب</a>`;
 let acts='';const b=(cls,st,t)=>`<button class="${cls}" data-no="${esc(r.no)}" data-st="${st}">${t}</button>`;
-if(s===0)acts=b('ok','جديد','✓ قبول الطلب')+b("rej","ملغي","رفض");
+if(s===0)acts=(cash?b('ok','قيد التحضير','💵 استلمت المبلغ، ابدأ التحضير'):b('ok','جديد','✓ قبول الطلب'))+b("rej","ملغي","رفض");
 else if(s===1)acts=b('','قيد التحضير','ابدأ التحضير')+b("rej","ملغي","إلغاء");
 else if(s===2)acts=b('ok','جاهز',isDel?'✓ جاهز للمندوب':'🔔 جاهز (رنّ للعميل)');
 else if(s===3)acts=isDel?b('pur','مع المندوب','🛵 سلّمته للمندوب'):b('blue','تم التسليم','✓ استلمه العميل');
 else if(s===4)acts=b('ok','تم التسليم','✓ تم التوصيل');
-return `<article class="card s${s}${r._fresh?' fresh':''}"><div class="top"><span class="no">#${esc(r.no)}</span>${tag}<span class="ago">${ago(r.t)}</span></div>
+return `<article class="card s${s}${r._fresh?' fresh':''}"><div class="top"><span class="no">#${esc(r.no)}</span>${tag}${s===0&&cash?'<span class="tag" style="background:#d9a40033">💵 ينتظر الدفع</span>':''}<span class="ago">${ago(r.t)}</span></div>
 <div class="who"><b>${esc(r.name)}</b><a href="tel:${esc(r.phone)}">📞 ${esc(r.phone)}</a>${W}</div>
 <ul class="items">${items}</ul><div class="meta"><span>⏱ ${esc(r.when)}</span><span>💳 ${esc(r.pay)}</span><b>${esc(r.total)} ر.س</b>${s>=5?`<span>· ${esc(r.st)}</span>`:''}</div>${links}${acts?`<div class="acts">${acts}</div>`:''}</article>`}
 function col(t,list){return `<section class="col"><h2>${t} <span>${list.length}</span></h2><div class="list">${list.length?list.map(card).join(''):'<p class="empty">ما فيه طلبات</p>'}</div></section>`}
