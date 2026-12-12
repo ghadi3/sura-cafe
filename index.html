@@ -408,7 +408,13 @@ $('dTime').textContent=c.t?`${c.t} ${w(...T.min)}`:'—';
 const left=DEL.free-sub();$('freeHint').textContent=c.out?w(`نوصّل لين ${DEL.maxKm} كم من الكافيه (الدائرة في الخريطة).`,`We deliver up to ${DEL.maxKm} km from the café (circle on the map).`):left>0?w(`أضف بـ ${left} ${u} ويصير التوصيل مجاني 🎉`,`Add ${left} ${u} more for free delivery 🎉`):w('🎉 التوصيل مجاني لطلبك','🎉 Delivery is free for your order');
 drawSpeed();updConfirm()}
 function fill(id,v){const el=$(id);if(v&&(!el.value||autoF[id]===el.value)){el.value=v;autoF[id]=v}}
-function rgeo(){clearTimeout(geoT);geoT=setTimeout(()=>{const [la,lo]=dest;fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${la}&lon=${lo}&zoom=18&accept-language=${L?'en':'ar'}`).then(r=>r.json()).then(j=>{const a=j.address||{},area=a.neighbourhood||a.suburb||a.quarter||a.city_district||'',st=a.road||'';fill('fdist',area);fill('fstreet',st);if(area||st)$('locMsg').textContent=w('✓ عبّينا الحي والشارع من الخريطة، تأكد منهم','✓ District and street filled from the map, please check')}).catch(()=>{})},700)}
+function rgeo(){clearTimeout(geoT);geoT=setTimeout(async()=>{const [la,lo]=dest,lg=L?'en':'ar',m=$('locMsg');let area='',st='';
+try{const j=await (await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${la}&lon=${lo}&zoom=18&addressdetails=1&accept-language=${lg}`)).json(),a=j.address||{};
+area=a.neighbourhood||a.suburb||a.quarter||a.residential||a.city_district||a.district||a.borough||a.village||a.hamlet||'';st=a.road||a.pedestrian||a.street||''}catch(e){}
+if(!area){try{const j=await (await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${la}&longitude=${lo}&localityLanguage=${lg}`)).json(),inf=(j.localityInfo&&j.localityInfo.informative||[]).concat(j.localityInfo&&j.localityInfo.administrative||[]);
+const n=inf.filter(x=>x.name&&/حي|district|neighbo|quarter|suburb/i.test((x.description||'')+' '+x.name)).sort((a,b)=>(b.order||0)-(a.order||0))[0];area=(n&&n.name)||(j.locality&&j.locality!==j.city?j.locality:'')}catch(e){}}
+if(dest[0]!==la||dest[1]!==lo)return;fill('fdist',area);fill('fstreet',st);
+m.textContent=area||st?w('✓ عبّينا الحي والشارع من الخريطة، تأكد منهم','✓ District and street filled from the map, please check'):w('ما لقينا اسم الحي في الخريطة، اكتبه أنت','Could not find the district name, please type it')},600)}
 const cats=[['الكل','All'],['القهوة السعودية','Saudi coffee'],['القهوة المختصة','Specialty coffee'],['باردة','Iced'],['حلا','Sweets']];
 const O={
 sug:[['السكر','Sugar'],[['بدون','None'],['قليل','Light'],['عادي','Regular'],['زيادة','Extra']],2],
