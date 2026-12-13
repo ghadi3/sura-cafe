@@ -9,11 +9,11 @@
 <meta property="og:type" content="website"><meta property="og:url" content="https://ghadi3.github.io/sura-cafe/"><meta property="og:title" content="كافيه سُرى · اطلب من جوالك">
 <meta property="og:description" content="اطلب من طاولتك أو توصيل لبيتك، ويرن جوالك لما يجهز طلبك."><meta property="og:image" content="https://ghadi3.github.io/sura-cafe/og.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#e8603c"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<meta name="theme-color" content="#f1e4d1"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f7efe4,#1c120c);--ink:light-dark(#2a1a12,#f3e6d6);--deep:#2a1a12;--soft:light-dark(#ead9c4,#2c1e15);--acc:#e8603c;--line:light-dark(#dcc6ad,#3d2b1f)}
+:root{color-scheme:light dark;--bg:light-dark(#f1e4d1,#1c120c);--ink:light-dark(#2b1a12,#f3e6d6);--deep:#2b1a12;--soft:light-dark(#eadbc5,#2c1e15);--acc:#e8603c;--line:light-dark(#d9c3a6,#3d2b1f);--mut:light-dark(#7a6250,#c9b39c);--choc:light-dark(#4a2c1d,#e9d3b8)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 :root[data-mode=light]{color-scheme:light!important}:root[data-mode=dark]{color-scheme:dark!important}
 body{transition:background .3s,color .3s}
@@ -33,20 +33,21 @@ a{color:inherit}
 <body>
 
 <style>
-nav{position:sticky;top:0;z-index:5;background:var(--deep);color:#f3e6d6}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:var(--ink);border-bottom:1px solid color-mix(in srgb,var(--line) 50%,transparent)}
+nav b{font-weight:700;letter-spacing:-.5px}
 nav .wrap{display:flex;align-items:center;gap:20px;padding:12px max(5vw,16px);flex-wrap:wrap}
 nav b{font-size:22px;margin-inline-end:auto}
 nav .wrap{gap:10px}
 nav a{text-decoration:none;opacity:.85}
 nav a:hover{opacity:1}
-.lang{background:transparent;color:#f3e6d6;border:1.5px solid #f3e6d666;border-radius:999px;padding:8px 14px;min-height:44px;font-weight:700;font-size:15px}
-.lang:hover{background:#f3e6d61a}
+.lang{background:transparent;color:var(--ink);border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;min-height:44px;font-weight:700;font-size:15px}
+.lang:hover{background:var(--soft)}
 .lang.bump{animation:pop .4s}
 #mode{width:44px;padding:0;display:grid;place-items:center}
 #mode svg{width:20px;height:20px}
 #mode .sun{display:none}
 :root[data-mode=dark] #mode .sun{display:block}:root[data-mode=dark] #mode .moon{display:none}
-.cartbtn{position:relative;background:var(--acc);color:#fff;border:0;border-radius:999px;padding:10px 18px;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:600}
+.cartbtn{position:relative;background:var(--deep);color:#fff;border:0;border-radius:999px;padding:10px 18px;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:600}
 .cartbtn svg{width:22px;height:22px}
 #count{position:absolute;top:-6px;inset-inline-start:-6px;background:#fff;color:var(--acc);border-radius:999px;min-width:22px;height:22px;font-size:13px;font-weight:700;display:grid;place-items:center;padding:0 5px;box-shadow:0 2px 6px #0004;transform:scale(0);transition:transform .25s}
 #count.has{transform:scale(1)}
@@ -69,77 +70,82 @@ button:active{transform:scale(.92)}
 <div class="tblbar" id="tblbar" hidden>🪑 <span data-t="tb1">أنت على طاولة</span> <b id="tblN"></b> · <span data-t="tb2">اطلب من جوالك، وبيرن جوالك لما يجهز طلبك</span></div>
 
 <style>
-.hero{background:var(--deep);color:#f3e6d6;padding-top:8px}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;align-items:center}
-.hero h1{font-size:clamp(36px,6vw,58px);font-weight:700}
-.hero p{font-size:18px;max-width:30em;opacity:.85}
-.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+.lux{position:relative;overflow:hidden}
+.bigw{font-weight:700;line-height:.9;letter-spacing:-.02em;white-space:nowrap;color:var(--choc);text-align:center;will-change:transform;pointer-events:none;margin:0}
+.bigw.out{color:transparent;-webkit-text-stroke:2px var(--choc)}
+.shot{position:relative;z-index:1;width:min(76vw,420px);aspect-ratio:900/1122;margin-inline:auto;will-change:transform}
+.shot img{width:100%;height:100%;object-fit:cover;display:block;-webkit-mask-image:radial-gradient(ellipse 62% 66% at 50% 52%,#000 58%,transparent 100%);mask-image:radial-gradient(ellipse 62% 66% at 50% 52%,#000 58%,transparent 100%)}
+:root[data-mode=dark] .shot img{filter:brightness(.9)}
+.hero{padding-top:4vh;text-align:center}
+.hero .bigw{font-size:clamp(3.8rem,17vw,11rem);margin-top:2vh}
+.hero .shot{margin-top:-8vh}
+.hero p{font-size:18px;max-width:28em;margin:-2vh auto 0;color:var(--mut);position:relative;z-index:2}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px;justify-content:center;position:relative;z-index:2}
 .cta a{padding:13px 24px;border-radius:999px;text-decoration:none;font-weight:600;min-height:44px}
-.c1{background:var(--acc);color:#fff}.c2{border:1.5px solid #f3e6d6aa}
-.hero svg{width:100%;height:auto;display:block}
-@media(max-width:760px){.hero .wrap{grid-template-columns:1fr}.hero svg{max-height:300px}}
-@keyframes rise{0%{transform:translateY(8px);opacity:0}50%{opacity:.7}100%{transform:translateY(-22px);opacity:0}}
-.steam path{animation:rise 3.2s ease-in-out infinite}
-.steam path:nth-child(2){animation-delay:1s}.steam path:nth-child(3){animation-delay:2s}
+.c1{background:var(--acc);color:#fff}.c2{border:1.5px solid var(--ink)}
+.scene{min-height:105vh;display:flex;flex-direction:column;justify-content:center;padding:12vh max(5vw,16px) 8vh;text-align:center}
+.scene .bigw{position:absolute;top:12vh;inset-inline:0;font-size:clamp(5.5rem,28vw,16rem);z-index:0}
+.scene .shot{margin-top:8vh}
+.feat{position:relative;z-index:2;max-width:420px;margin:-3vh auto 0;opacity:0;transform:translateY(30px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+.scene.in .feat{opacity:1;transform:none}
+.kick{font-size:13px;font-weight:600;color:var(--acc)}
+.feat h2{font-size:clamp(28px,7vw,40px);margin:6px 0;letter-spacing:-.5px}
+.feat p{color:var(--mut);margin:0}
+.buy{display:inline-flex;align-items:center;gap:14px;margin-top:18px;background:var(--deep);color:#f3e6d6;border:0;border-radius:99px;padding:7px 7px 7px 22px;font-weight:600;min-height:48px}
+.buy b{background:#f3e6d6;color:var(--deep);border-radius:99px;padding:8px 16px}
+:root[data-mode=dark] .buy{background:#f3e6d6;color:#2b1a12}:root[data-mode=dark] .buy b{background:#2b1a12;color:#f3e6d6}
+.rose{background:light-dark(#f3e1d4,#24140f)}
+.cue{margin-top:26px;font-size:12px;color:var(--mut);animation:bob 2s infinite}
+@keyframes bob{50%{transform:translateY(6px)}}
+@media(min-width:900px){.scene .bigw{top:8vh}}
 </style>
-<header class="hero band"><div class="wrap">
-<div>
-<h1 data-t="h1">قهوة مختصة وحلا بيتي في قلب الحي</h1>
+<header class="hero lux band"><div class="wrap">
+<h1 class="bigw" data-t="hw" data-sp="0">على مهل</h1>
+<div class="shot"><img src="img/dallah.jpg" alt="" fetchpriority="high"></div>
 <p data-t="hp">نحمّص البن عندنا كل أسبوع، ونقدم القهوة السعودية والمختصة مع حلويات طازجة كل صباح.</p>
-<div class="cta"><a class="c1" href="#menu" data-t="c1">شوف المنيو</a><a class="c2" href="#visit" data-t="c2">موقعنا وأوقاتنا</a></div>
-</div>
-<svg viewBox="0 0 520 400" role="img" aria-label="رسم دلة قهوة وفنجان على طاولة">
-<defs>
-<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a2c1d"/><stop offset="1" stop-color="#2a1a12"/></linearGradient>
-<linearGradient id="brass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f2c46b"/><stop offset="1" stop-color="#b9822e"/></linearGradient>
-<linearGradient id="cup" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fffaf2"/><stop offset="1" stop-color="#e6d6c2"/></linearGradient>
-</defs>
-<circle cx="300" cy="190" r="170" fill="url(#sky)"/>
-<circle cx="300" cy="190" r="120" fill="#e8603c" opacity=".18"/>
-<rect x="20" y="320" width="480" height="18" rx="9" fill="#8a5a3b"/>
-<ellipse cx="260" cy="342" rx="230" ry="10" fill="#000" opacity=".25"/>
-<!-- dallah -->
-<ellipse cx="180" cy="318" rx="70" ry="8" fill="#000" opacity=".3"/>
-<path d="M120 315 Q110 250 140 210 L150 175 Q180 160 210 175 L220 210 Q250 250 240 315 Z" fill="url(#brass)"/>
-<path d="M185 175 L210 175 L220 210 Q250 250 240 315 L200 315 Q215 250 195 205 Z" fill="#9b6a24" opacity=".45"/>
-<path d="M140 210 Q100 190 70 150 L60 140 L78 142 Q105 175 148 195 Z" fill="url(#brass)"/>
-<path d="M232 230 Q275 225 272 270 Q268 300 236 300" fill="none" stroke="#b9822e" stroke-width="10" stroke-linecap="round"/>
-<path d="M150 175 Q180 140 210 175" fill="#d9a54b"/>
-<circle cx="180" cy="140" r="9" fill="#f2c46b"/>
-<path d="M128 290 Q180 300 236 290" stroke="#fff3" stroke-width="5" fill="none"/>
-<!-- cup -->
-<ellipse cx="375" cy="320" rx="62" ry="7" fill="#000" opacity=".3"/>
-<path d="M325 255 L425 255 Q420 312 375 316 Q330 312 325 255 Z" fill="url(#cup)"/>
-<ellipse cx="375" cy="255" rx="50" ry="10" fill="#5a3320"/>
-<ellipse cx="368" cy="253" rx="22" ry="4" fill="#c98a5a" opacity=".6"/>
-<path d="M425 266 Q452 268 448 288 Q444 302 418 300" fill="none" stroke="#e6d6c2" stroke-width="8"/>
-<g class="steam" fill="none" stroke="#f3e6d6" stroke-width="5" stroke-linecap="round" opacity=".6">
-<path d="M355 235 q-12 -18 0 -36 q12 -18 0 -36"/><path d="M378 235 q-12 -18 0 -36 q12 -18 0 -36"/><path d="M401 235 q-12 -18 0 -36 q12 -18 0 -36"/>
-</g>
-<!-- beans -->
-<g fill="#5a3320"><ellipse cx="290" cy="312" rx="9" ry="6" transform="rotate(-20 290 312)"/><ellipse cx="270" cy="316" rx="9" ry="6" transform="rotate(25 270 316)"/><ellipse cx="465" cy="314" rx="9" ry="6"/></g>
-</svg>
+<div class="cta"><a class="c1" href="#menu" data-t="c1">شوف المنيو</a><a class="c2" href="#f1" data-t="cnew">شوف جديدنا ↓</a></div>
+<div class="cue" data-t="cue">انزل ↓</div>
 </div></header>
 
+<section class="scene lux" id="f1"><div class="bigw" data-t="w_new" data-sp="1">جديدنا</div>
+<div class="shot"><img src="img/cake.jpg" alt="" loading="lazy"></div>
+<div class="feat"><span class="kick" data-t="k_new">حلا · جديد</span><h2 data-t="n_cake">ماتيلدا كيك</h2><p data-t="p_cake">ثلاث طبقات شوكولاتة، وصوص فدج دافي يسيل على الأطراف.</p>
+<button class="buy" data-add="10"><span data-t="addit">أضفه لطلبك</span><b>26 <small data-t="sar">ر.س</small></b></button></div></section>
+
+<section class="scene lux"><div class="bigw out" data-t="w_cold" data-sp="-1">بارد</div>
+<div class="shot"><img src="img/latte.jpg" alt="" loading="lazy"></div>
+<div class="feat"><span class="kick" data-t="k_cold">قهوة باردة</span><h2 data-t="n_latte">سبانش لاتيه</h2><p data-t="p_latte">حليب مكثف وإسبريسو مزدوج على ثلج. تشوفه يذوب قدامك.</p>
+<button class="buy" data-add="5"><span data-t="addit">أضفه لطلبك</span><b>20 <small data-t="sar">ر.س</small></b></button></div></section>
+
+<section class="scene lux rose"><div class="bigw" data-t="w_fresh" data-sp="1">منعش</div>
+<div class="shot"><img src="img/karkade.jpg" alt="" loading="lazy"></div>
+<div class="feat"><span class="kick" data-t="k_fresh">بدون قهوة</span><h2 data-t="n_kark">آيس تي كركديه</h2><p data-t="p_kark">كركديه منقوع على بارد، مع شريحة ليمون. خفيف ولونه يفتح النفس.</p>
+<button class="buy" data-add="9"><span data-t="addit">أضفه لطلبك</span><b>15 <small data-t="sar">ر.س</small></b></button></div></section>
+
 <style>
-#menu h2,#visit h2{font-size:clamp(30px,4.5vw,44px);margin-bottom:8px}
+#menu h2,#visit h2{font-size:clamp(56px,16vw,120px);letter-spacing:-.02em;color:var(--choc);margin-bottom:4px;line-height:1}
 .note{font-size:13px;opacity:.65;margin:0 0 20px}
 .tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:22px}
 .tabs button{flex:none;border:1.5px solid var(--line);background:none;color:var(--ink);border-radius:999px;padding:10px 20px;min-height:44px}
 .tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:16px}
-.item{background:var(--soft);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:6px}
+.item{background:color-mix(in srgb,var(--soft) 70%,transparent);border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:6px}
 .item h3{font-size:19px}
 .item p{margin:0;font-size:15px;opacity:.75;flex:1}
 .row{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
 .price{font-size:20px;font-weight:700}
 .price small{font-size:13px;font-weight:400}
-.pic{border-radius:14px;height:150px;display:grid;place-items:center;margin:-4px -4px 8px;position:relative;overflow:hidden}
-.pic svg{height:130px;width:auto;transition:transform .35s}
+.pic{border-radius:18px;height:190px;display:grid;place-items:center;margin:-4px -4px 8px;position:relative;overflow:hidden}
+.pic svg{height:140px;width:auto;transition:transform .35s}
+.pic img{width:100%;height:100%;object-fit:cover;transition:transform .5s;-webkit-mask-image:radial-gradient(ellipse 70% 75% at 50% 50%,#000 65%,transparent 100%);mask-image:radial-gradient(ellipse 70% 75% at 50% 50%,#000 65%,transparent 100%)}
+.item:hover .pic img{transform:scale(1.06)}
 .item:hover .pic svg{transform:scale(1.08) rotate(-3deg)}
 :root[data-mode=dark] .pic{filter:brightness(.85)}
 #cpic .pic{height:170px;margin:4px 0 14px}
 #cpic .pic svg{height:150px}
+#cpic .pic:has(img){height:230px}
+.pic:has(img){display:block}
+#cpic .pic img{object-fit:contain;transform:none!important}
 .item .tag{position:relative;margin-top:-30px;margin-inline-start:6px;z-index:1}
 .item{transition:transform .2s,box-shadow .2s;border:2px solid transparent}
 .item:hover{transform:translateY(-3px);box-shadow:0 10px 24px #2a1a1222}
@@ -165,7 +171,10 @@ button:active{transform:scale(.92)}
 </div></section>
 
 <style>
-#visit{background:var(--soft)}
+#visit{background:var(--deep);color:#f3e6d6}
+#visit h2{color:#f3e6d6}
+#visit .hours div{border-color:#ffffff22}
+#visit .sup{background:#ffffff10;color:#f3e6d6}
 .vis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:28px}
 .hours div{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}
 .hours b{font-weight:600}
@@ -379,6 +388,11 @@ const ORDER_URL='https://script.google.com/macros/s/AKfycbyOY4X0WPw_jp_a7Vjkqm9a
 let L=0;try{L=localStorage.getItem('sura-lang')==='en'?1:0}catch(e){}
 const w=(a,e)=>L?e:a;
 const T={
+hw:['على مهل','Slow sips'],cnew:['شوف جديدنا ↓','See what\'s new ↓'],cue:['انزل ↓','Scroll ↓'],
+w_new:['جديدنا','New'],k_new:['حلا · جديد','Sweets · New'],n_cake:['ماتيلدا كيك','Matilda cake'],p_cake:['ثلاث طبقات شوكولاتة، وصوص فدج دافي يسيل على الأطراف.','Three chocolate layers with warm fudge dripping down the sides.'],
+addit:['أضفه لطلبك','Add to order'],sar:['ر.س','SAR'],
+w_cold:['بارد','Iced'],k_cold:['قهوة باردة','Iced coffee'],n_latte:['سبانش لاتيه','Spanish latte'],p_latte:['حليب مكثف وإسبريسو مزدوج على ثلج. تشوفه يذوب قدامك.','Condensed milk and a double shot over ice, swirling as you watch.'],
+w_fresh:['منعش','Fresh'],k_fresh:['بدون قهوة','Caffeine free'],n_kark:['آيس تي كركديه','Iced hibiscus'],p_kark:['كركديه منقوع على بارد، مع شريحة ليمون. خفيف ولونه يفتح النفس.','Cold-steeped hibiscus with a slice of lemon. Light and bright.'],
 nav_menu:['المنيو','Menu'],nav_visit:['زورونا','Visit us'],cart:['طلبك','Your order'],
 h1:['قهوة مختصة وحلا بيتي في قلب الحي','Specialty coffee and homemade sweets in the heart of the neighborhood'],
 hp:['نحمّص البن عندنا كل أسبوع، ونقدم القهوة السعودية والمختصة مع حلويات طازجة كل صباح.','We roast our own beans every week and serve Saudi and specialty coffee with fresh sweets every morning.'],
@@ -497,7 +511,8 @@ const IMG=[
 `<ellipse cx="60" cy="98" rx="42" ry="9" fill="#0002"/><ellipse cx="60" cy="94" rx="42" ry="9" fill="#efe6da"/><path d="M30 46 L90 36 L90 86 L30 90Z" fill="#3a1d12"/><path d="M30 60 L90 52 L90 58 L30 66Z" fill="#7a4a2e"/><path d="M30 76 L90 68 L90 74 L30 82Z" fill="#7a4a2e"/><path d="M30 46 L90 36 Q96 38 92 46 L90 50 L30 52 Q24 50 30 46Z" fill="#4a2414"/><path d="M88 46 q4 10 0 22" stroke="#4a2414" stroke-width="4" fill="none" stroke-linecap="round"/>`
 ];
 const BG=['#f6d9a8','#f3e1c7','#ffd5c6','#ecd6c3','#e6d2bd','#e3d7ee','#d6e6ea','#f2d3b8','#f6e0c0','#f8d0d6','#ead9c8'];
-const pic=i=>`<div class="pic" style="background:${BG[i]}"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="gb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f2c46b"/><stop offset="1" stop-color="#b9822e"/></linearGradient></defs>${IMG[i]}</svg></div>`;
+const PH={0:'dallah',5:'latte',9:'karkade',10:'cake'};
+const pic=i=>PH[i]?`<div class="pic" style="background:#efe1cd"><img src="img/${PH[i]}.jpg" alt="" loading="lazy"></div>`:`<div class="pic" style="background:${BG[i]}"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="gb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f2c46b"/><stop offset="1" stop-color="#b9822e"/></linearGradient></defs>${IMG[i]}</svg></div>`;
 
 let cat=0;let lines=[];let cur=null;
 const $=id=>document.getElementById(id);
@@ -591,6 +606,14 @@ $('closeCart').onclick=()=>$('sheet').classList.remove('on');
 $('closeCust').onclick=()=>$('cust').classList.remove('on');
 for(const id of ['sheet','cust'])$(id).onclick=e=>{if(e.target.id===id)$(id).classList.remove('on')};
 if(TBL){ck.ot=1;ck.py=0;$('otWrap').hidden=true;$('ftable').value=$('ftable').defaultValue=TBL;$('ftable').readOnly=true;$('tblN').textContent=TBL;$('tblbar').hidden=false}
+// أزرار "أضفه لطلبك" في مشاهد العرض
+document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>open(+b.dataset.add,b));
+// حركة المشاهد مع النزول
+(()=>{const sc=[...document.querySelectorAll('.lux')];const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')}),{threshold:.3});sc.forEach(x=>io.observe(x));
+if(still)return;let tk=0;const fr=()=>{tk=0;const vh=innerHeight;sc.forEach(x=>{const r=x.getBoundingClientRect();if(r.bottom<0||r.top>vh)return;const p=(vh-r.top)/(vh+r.height);const w=x.querySelector('.bigw'),sh=x.querySelector('.shot');const sp=+(w.dataset.sp||0)*(L?-1:1);w.style.transform=`translate3d(${(p-.5)*sp*-40}vw,${(p-.5)*-5}vh,0)`;if(sh){const k=Math.min(1,p*1.8);sh.style.transform=`translate3d(0,${(.5-p)*12}vh,0) scale(${.86+k*.14}) rotate(${(.5-p)*-4}deg)`}})};
+addEventListener('scroll',()=>{if(!tk){tk=1;requestAnimationFrame(fr)}},{passive:true});addEventListener('resize',fr);fr()})();
+// زبون الطاولة يروح للمنيو على طول
+if(TBL)setTimeout(()=>document.getElementById('menu').scrollIntoView(),60);
 lang();
 // فتح صنف مباشرة من صفحة العرض: ?add=رقم الصنف
 (()=>{const a=+new URLSearchParams(location.search).get('add');if(!new URLSearchParams(location.search).has('add')||!menu[a])return;setTimeout(()=>{const el=document.getElementById('it'+a);if(!el)return;el.scrollIntoView({block:'center'});open(a,el.querySelector('button')||el)},500)})();
