@@ -74,6 +74,8 @@ header h1{font-size:20px;margin:0;display:flex;align-items:center;gap:8px}
 .flash.on{animation:fl .5s 3}
 @keyframes fl{50%{opacity:.35}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.emb header h1,.emb #out,.emb header a[href^="qr"]{display:none}.emb header{position:sticky;top:0}
 </style>
 </head>
 <body>
@@ -195,6 +197,8 @@ let saved='';try{saved=localStorage.getItem('sura-pin')||''}catch(e){}
 // 1234 يفتح دائمًا الوضع التجريبي للزوار، فلا تستخدمه رمزًا حقيقيًا
 $('phint').textContent='بعد الدخول بيرن الجهاز مع كل طلب جديد، خلّ الشاشة مفتوحة.';
 if(saved){$('pin').value=saved}
+// داخل لوحة سُرى: يدخل تلقائيًا برمز اللوحة
+if(new URLSearchParams(location.search).has('embed')){document.documentElement.classList.add('emb');let ep='';try{ep=sessionStorage.getItem('sura-adm-pin')||''}catch(e){}if(ep){$('pin').value=ep;enter(ep,true)}}
 }
 </script>
 </body>
