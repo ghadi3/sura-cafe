@@ -99,10 +99,38 @@ button:active{transform:scale(.92)}
 .cue{margin-top:26px;font-size:12px;color:var(--mut);animation:bob 2s infinite}
 @keyframes bob{50%{transform:translateY(6px)}}
 @media(min-width:900px){.scene .bigw{top:8vh}}
+/* ===== زينة المواسم ===== */
+.season .bigw:not(.out){color:color-mix(in srgb,var(--acc) 55%,var(--choc))}
+.season .bigw.out{-webkit-text-stroke-color:color-mix(in srgb,var(--acc) 55%,var(--choc))}
+.sdeco{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.hero .wrap{position:relative;z-index:1}
+.sband{height:14px;background-size:28px 14px;opacity:.9}
+.s-ramadan .sband{background-image:radial-gradient(circle at 14px 0,transparent 7px,var(--acc) 7.5px 9px,transparent 9.5px),linear-gradient(var(--acc),var(--acc));background-size:28px 14px,100% 2px;background-repeat:repeat-x;background-position:0 0,0 0}
+.s-eid .sband{background:repeating-linear-gradient(90deg,#c2477a 0 14px,#f2b705 14px 28px,#3aa6a0 28px 42px,#f3e6d6 42px 56px);height:6px}
+.s-national .sband{background:repeating-linear-gradient(135deg,#1f7a4d 0 12px,#fff 12px 18px);height:8px}
+.s-winter .sband{background:repeating-linear-gradient(90deg,#a5482c 0 10px,#f3e6d6 10px 20px);height:6px}
+/* فوانيس رمضان */
+.lan{position:absolute;top:-4px;transform-origin:50% 0;animation:swing 4s ease-in-out infinite}
+.lan svg{display:block;filter:drop-shadow(0 6px 14px #f2b70555)}
+.lan .glow{animation:glow 2.4s ease-in-out infinite}
+@keyframes swing{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+@keyframes glow{50%{opacity:.55}}
+.smoon{position:absolute;top:9vh;filter:drop-shadow(0 0 18px #f2c46b99)}
+.star{position:absolute;color:var(--acc);animation:tw 2.6s ease-in-out infinite}
+@keyframes tw{50%{opacity:.2;transform:scale(.7)}}
+/* قصاصات العيد واليوم الوطني، وثلج الشتاء */
+.bit{position:absolute;top:-30px;animation:fall linear infinite}
+@keyframes fall{to{transform:translate3d(var(--dx,20px),115vh,0) rotate(var(--r,360deg))}}
+.bal{position:absolute;bottom:-160px;animation:up linear infinite}
+@keyframes up{to{transform:translate3d(var(--dx,0),-130vh,0)}}
+.palm{position:absolute;bottom:0;opacity:.13;color:#1f7a4d}
+.steam{position:absolute;opacity:.18}
+:root[data-mode=dark] .palm{opacity:.2}
+@media (prefers-reduced-motion:reduce){.lan,.bit,.bal,.star{animation:none}.bit,.bal{display:none}}
 .offerbar{background:var(--acc);color:#fff;text-align:center;font-weight:600;font-size:14px;padding:9px 16px;position:relative;z-index:4}
 .offerbar.closed{background:#7a1f1f}
 .spill{display:inline-block;background:var(--acc);color:#fff;border-radius:99px;padding:6px 16px;font-size:14px;font-weight:600;margin-top:2vh}
-.season .hero .bigw{font-size:clamp(2.8rem,12vw,7.5rem)}
+.season .hero .bigw{font-size:clamp(2.8rem,12vw,7.5rem);margin-bottom:6vh}
 .item.sold{opacity:.55}.item.sold .pic{filter:grayscale(1)}
 .soldout{background:var(--line);color:var(--ink);border-radius:12px;padding:10px 14px;font-weight:600;font-size:14px}
 .buy:disabled{opacity:.5}
@@ -651,7 +679,20 @@ $('codebox').hidden=!(ADM.codes||[]).some(x=>x.on!==false&&x.c&&live(x));
 $('applyc').onclick=()=>{const c=$('fcode').value.trim().toUpperCase(),k=(ADM.codes||[]).find(x=>x.on!==false&&x.c&&x.c.toUpperCase()===c&&live(x));
 if(k){DISC=Math.min(90,+k.pct||0);CODE=k.c.toUpperCase();$('cmsg').className='cmsg ok';$('cmsg').textContent=w(`تم! خصم ${DISC}% على طلبك`,`Done! ${DISC}% off your order`)}
 else{DISC=0;CODE='';$('cmsg').className='cmsg bad';$('cmsg').textContent=w('الكود غير صحيح أو منتهي','Invalid or expired code')}render()};
-if(SEA){const h=document.querySelector('.hero .bigw');const pill=document.createElement('div');pill.className='spill';pill.dataset.t='spill';T.spill=SEA.d;pill.textContent=w(...SEA.d);h.before(pill)}
+if(SEA){document.documentElement.classList.add('s-'+ADM.season);const nav=document.querySelector('nav');const band=document.createElement('div');band.className='sband';nav.after(band);
+const hero=document.querySelector('.hero');hero.style.position='relative';const D=document.createElement('div');D.className='sdeco';hero.prepend(D);
+const R=(a,b)=>a+Math.random()*(b-a),add=h=>D.insertAdjacentHTML('beforeend',h);
+const lantern=(c1,c2,sz)=>`<svg width="${sz}" height="${sz*2.3}" viewBox="0 0 40 92"><line x1="20" y1="0" x2="20" y2="22" stroke="${c1}" stroke-width="1.5"/><path d="M12 22h16l-3 8H15z" fill="${c1}"/><path d="M11 30h18l4 12-4 30H11L7 42z" fill="${c1}"/><path class="glow" d="M14 34h12l3 9-3 25H14l-3-25z" fill="${c2}"/><path d="M20 34v34M12 50h16" stroke="${c1}" stroke-width="1.4"/><path d="M11 72h18l-3 7H14z" fill="${c1}"/><circle cx="20" cy="84" r="3.5" fill="${c1}"/></svg>`;
+if(ADM.season==='ramadan'){[[6,54,2.2],[20,38,1.4],[78,46,2.6],[92,34,1.2],[64,30,3]].forEach(([x,sz,d],k)=>add(`<div class="lan" style="right:${x}%;animation-delay:-${d}s;animation-duration:${3.5+k*.4}s">${lantern(k%2?'#8a5a1c':'#b8892b',k%2?'#ffd98a':'#ffe7a8',sz*0.85)}</div>`));
+ add(`<svg class="smoon" style="left:7%" width="64" height="64" viewBox="0 0 50 50"><path d="M33 4a22 22 0 1 0 13 30A18 18 0 1 1 33 4z" fill="#e9b949"/></svg>`);
+ for(let k=0;k<10;k++)add(`<span class="star" style="top:${R(4,40)}%;left:${R(2,96)}%;font-size:${R(8,16)}px;animation-delay:-${R(0,3)}s">✦</span>`)}
+if(ADM.season==='eid'||ADM.season==='national'){const C=ADM.season==='eid'?['#c2477a','#f2b705','#3aa6a0','#e8603c','#8b5cf6']:['#1f7a4d','#1f7a4d','#ffffff','#2e9e63','#cfe8d8'];
+ for(let k=0;k<26;k++){const c=C[k%C.length],w=R(6,11);add(`<i class="bit" style="left:${R(0,100)}%;width:${w}px;height:${w*R(.4,1.6)}px;background:${c};border-radius:${k%3?2:50}%;--dx:${R(-60,60)}px;--r:${R(200,720)}deg;animation-duration:${R(7,14)}s;animation-delay:-${R(0,14)}s;opacity:.85"></i>`)}}
+if(ADM.season==='eid')[['#c2477a',8],['#f2b705',84],['#3aa6a0',70],['#8b5cf6',20]].forEach(([c,x],k)=>add(`<div class="bal" style="left:${x}%;--dx:${R(-40,40)}px;animation-duration:${R(14,20)}s;animation-delay:-${R(0,16)}s"><svg width="46" height="110" viewBox="0 0 46 110"><ellipse cx="23" cy="26" rx="20" ry="25" fill="${c}"/><ellipse cx="16" cy="17" rx="5" ry="8" fill="#fff" opacity=".35"/><path d="M20 51h6l-3 5z" fill="${c}"/><path d="M23 56q-6 14 2 26t-2 26" stroke="#7a6250" fill="none" stroke-width="1.2"/></svg></div>`));
+if(ADM.season==='national'){const palm=`<svg width="120" height="170" viewBox="0 0 120 170" fill="currentColor"><path d="M58 168c4-40 5-80 2-118h6c2 38 1 78-2 118z"/><path d="M62 52C40 30 18 30 2 44c22-6 40-2 58 10zM62 52c18-24 42-28 58-16-22-2-40 4-56 18zM62 50C58 24 44 8 24 4c16 10 26 26 34 48zM62 50c6-26 22-40 42-42-16 10-28 24-38 44zM62 54C44 52 24 64 14 84c14-14 30-24 48-28zM62 54c18 0 36 14 44 34-12-14-28-26-44-32z"/></svg>`;add(`<div class="palm" style="left:-10px">${palm}</div><div class="palm" style="right:-10px;transform:scaleX(-1)">${palm}</div>`)}
+if(ADM.season==='winter'){for(let k=0;k<30;k++){const w=R(4,9);add(`<i class="bit" style="left:${R(0,100)}%;width:${w}px;height:${w}px;background:#fff;border-radius:50%;box-shadow:0 0 0 1px #cdb9a3,0 0 8px #fff;--dx:${R(-40,40)}px;--r:0deg;animation-duration:${R(9,18)}s;animation-delay:-${R(0,18)}s;opacity:${R(.5,.95)}"></i>`)}
+ document.documentElement.style.setProperty('--bg','light-dark(#efe2d2,#1a120d)')}
+const h=document.querySelector('.hero .bigw');const pill=document.createElement('div');pill.className='spill';pill.dataset.t='spill';T.spill=SEA.d;pill.textContent=w(...SEA.d);h.before(pill)}
 document.querySelectorAll('[data-add]').forEach(b=>{if(SOLD.has(+b.dataset.add)){b.disabled=true;const sp=b.querySelector('span');sp.dataset.t='soldout';sp.textContent=w(...T.soldout)}})})();
 // أزرار "أضفه لطلبك" في مشاهد العرض
 document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>open(+b.dataset.add,b));
