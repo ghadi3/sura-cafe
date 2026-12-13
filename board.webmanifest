@@ -1,0 +1,1 @@
+{"name": "شاشة طلبات سُرى", "short_name": "شاشة سُرى", "start_url": "board.html", "scope": "./", "display": "fullscreen", "orientation": "landscape", "background_color": "#1f1712", "theme_color": "#1f1712", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png"}]}
