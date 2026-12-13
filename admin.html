@@ -76,6 +76,20 @@ select{border:1.5px solid var(--line);border-radius:10px;padding:5px 6px;backgro
 .seas button.on{border-color:var(--ink);box-shadow:0 6px 18px #2b1a1220}
 .toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,40px);opacity:0;background:var(--ok);color:#fff;border-radius:99px;padding:10px 20px;font-weight:600;transition:.3s;z-index:9;white-space:nowrap}
 .toast.on{transform:translate(-50%,0);opacity:1}
+.newb{border:0;background:var(--ink);color:#fff;border-radius:16px;padding:14px;width:100%;font-weight:700;margin-bottom:14px}
+.nf{display:grid;gap:10px}
+.nf .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opts label{display:flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:5px 12px;font-size:13px}
+.opts input{accent-color:var(--ink)}
+.up{display:flex;align-items:center;gap:12px;border:1.5px dashed var(--line);border-radius:14px;padding:10px;background:#fff;cursor:pointer}
+.up .ph{width:64px;height:64px;border-radius:12px;background:#efe1cd;display:grid;place-items:center;overflow:hidden;font-size:24px;flex:none}
+.up .ph img{width:100%;height:100%;object-fit:cover}
+.up small{color:var(--mut);display:block}
+.row2{display:flex;gap:8px}.row2 .btn{margin:0}
+.ghostb{border:1.5px solid var(--line);background:none;border-radius:14px;padding:12px;font-weight:600;flex:none}
+.xtag{font-size:11px;background:var(--acc);color:#fff;border-radius:6px;padding:0 6px;margin-inline-start:6px;vertical-align:middle}
+.rm{border:0;background:none;color:#c0392b;font-size:13px;font-weight:600;padding:0;margin-top:4px}
 .reset{border:0;background:none;color:#c0392b;font-weight:600;margin:10px auto;display:block}
 @media(max-width:520px){.code{grid-template-columns:1fr 62px 34px;}.code .d{grid-column:1/3}.code .sw{grid-column:3;grid-row:2}}
 </style>
@@ -140,7 +154,7 @@ const $=id=>document.getElementById(id), KEY='sura-admin', PIN='1234';
 const PH={0:'dallah',5:'latte',9:'karkade',10:'cake'};
 const CATS=['','القهوة السعودية','القهوة المختصة','باردة','حلا'];
 let A={};try{A=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
-A.items=A.items||{};A.codes=A.codes||[];A.offer=A.offer||{};
+A.items=A.items||{};A.codes=A.codes||[];A.offer=A.offer||{};A.extra=A.extra||[];
 let menu=[];
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let tt;function save(msg='انحفظ ✓'){localStorage.setItem(KEY,JSON.stringify(A));const t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1400)}
@@ -169,13 +183,44 @@ function drawItems(){if(!menu.length)return;let h='',last=-1;
     <div><b>${esc(m.n[0])}</b><div class="row"><input class="price${+p!==m.p?' changed':''}" type="number" inputmode="numeric" min="1" value="${p}" data-k="p"> <small>ر.س</small>
     <select data-k="tag"><option value="none"${tg==='none'?' selected':''}>بدون شارة</option><option value="new"${tg==='new'?' selected':''}>جديد</option><option value="top"${tg==='top'?' selected':''}>الأكثر طلبًا</option><option value="offer"${tg==='offer'?' selected':''}>عرض</option></select></div></div>
     <div><label class="sw"><input type="checkbox" data-k="on"${off?'':' checked'}><span></span></label><div class="swl">${off?'نفد':'متوفر'}</div></div></div>`});
-  $('items').innerHTML=`<div class="card"><h2>المنيو</h2><div class="sub">غيّر السعر، أو حط شارة، أو اقفل الصنف لو خلص. التغيير ينحفظ على طول.</div></div>`+h;
+  // الأصناف المضافة
+  (A.extra||[]).forEach((x,j)=>{h+=`<div class="it${x.off?' off':''}" data-x="${j}"><div class="th">${x.img?`<img src="${x.img}" alt="">`:'☕'}</div>
+    <div><b>${esc(x.n)}<span class="xtag">مضاف</span></b><div class="row"><input class="price" type="number" inputmode="numeric" min="1" value="${x.p}" data-k="p"> <small>ر.س</small> <small style="color:var(--mut)">${CATS[x.c]||''}</small></div><button class="rm" data-k="rm">حذف الصنف</button></div>
+    <div><label class="sw"><input type="checkbox" data-k="on"${x.off?'':' checked'}><span></span></label><div class="swl">${x.off?'نفد':'متوفر'}</div></div></div>`});
+  $('items').innerHTML=`<div class="card"><h2>المنيو</h2><div class="sub">غيّر السعر، أو حط شارة، أو اقفل الصنف لو خلص. التغيير ينحفظ على طول.</div><button class="newb" id="newb">＋ إضافة صنف جديد</button><div id="nform" hidden></div></div>`+h;
+  $('newb').onclick=openForm;
 }
-$('items').addEventListener('change',e=>{const el=e.target,row=el.closest('.it');if(!row)return;const i=row.dataset.i,m=menu[i];const v=A.items[i]=A.items[i]||{};
+$('items').addEventListener('change',e=>{const el=e.target,row=el.closest('.it');if(!row)return;
+  if(row.dataset.x!==undefined){const x=A.extra[row.dataset.x];if(el.dataset.k==='p'){const n=Math.round(+el.value);if(n>0)x.p=n;else el.value=x.p}
+    if(el.dataset.k==='on'){x.off=!el.checked;row.classList.toggle('off',x.off);row.querySelector('.swl').textContent=x.off?'نفد':'متوفر'}save();return}const i=row.dataset.i,m=menu[i];const v=A.items[i]=A.items[i]||{};
   if(el.dataset.k==='p'){const n=Math.round(+el.value);if(n>0){v.p=n===m.p?undefined:n;el.classList.toggle('changed',n!==m.p)}else el.value=v.p||m.p}
   if(el.dataset.k==='tag')v.tag=el.value;
   if(el.dataset.k==='on'){v.off=!el.checked;row.classList.toggle('off',v.off);row.querySelector('.swl').textContent=v.off?'نفد':'متوفر'}
   save(el.dataset.k==='on'?(v.off?'انقفل الصنف ✓':'رجع متوفر ✓'):'انحفظ ✓')});
+
+$('items').addEventListener('click',e=>{const b=e.target.closest('[data-k=rm]');if(!b)return;const j=+b.closest('.it').dataset.x;if(!confirm('تحذف «'+A.extra[j].n+'» من المنيو؟'))return;A.extra.splice(j,1);drawItems();save('انحذف الصنف ✓')});
+
+// ===== إضافة صنف جديد =====
+const ONAME={sug:'السكر',hot:'الحرارة',ice:'الثلج',milk:'الحليب',caf:'الكافيين',hail:'الهيل',warm:'التسخين',brew:'حار أو مثلج',str:'قوة القهوة'};
+const ODEF={1:['hail','hot'],2:['milk','sug','hot'],3:['ice','sug','milk'],4:['warm']};
+let newImg='';
+function openForm(){const f=$('nform');if(!f.hidden){f.hidden=true;return}f.hidden=false;newImg='';
+  f.innerHTML=`<div class="nf">
+  <label class="up" id="upl"><div class="ph" id="uph">📷</div><div><b>صورة الصنف</b><small>اختيارية. الأفضل صورة بخلفية سادة فاتحة.</small></div><input type="file" id="nimg" accept="image/*" hidden></label>
+  <label class="fl" style="margin:0"><span>اسم الصنف</span><input class="in" id="nn" maxlength="40" placeholder="مثلًا: لاتيه بالفستق"></label>
+  <label class="fl" style="margin:0"><span>الوصف</span><input class="in" id="nd" maxlength="80" placeholder="مثلًا: إسبريسو وحليب وصوص فستق"></label>
+  <div class="two"><label class="fl" style="margin:0"><span>السعر (ر.س)</span><input class="in" id="np" type="number" inputmode="numeric" min="1" placeholder="22"></label>
+  <label class="fl" style="margin:0"><span>القسم</span><select class="in" id="nc">${CATS.map((c,i)=>i?`<option value="${i}"${i===2?' selected':''}>${c}</option>`:'').join('')}</select></label></div>
+  <div><span style="font-size:13px;font-weight:600">الخيارات اللي يختارها الزبون</span><div class="opts" id="no"></div></div>
+  <label class="fl" style="margin:0"><span>الشارة</span><select class="in" id="nt"><option value="new">جديد</option><option value="none">بدون</option><option value="top">الأكثر طلبًا</option><option value="offer">عرض</option></select></label>
+  <div class="row2"><button class="btn" id="nadd">إضافة للمنيو</button><button class="ghostb" id="ncan">إلغاء</button></div><div class="err" id="nerr"></div></div>`;
+  const drawO=()=>{const d=ODEF[$('nc').value]||[];$('no').innerHTML=Object.keys(ONAME).map(k=>`<label><input type="checkbox" value="${k}"${d.includes(k)?' checked':''}>${ONAME[k]}</label>`).join('')};drawO();
+  $('nc').onchange=drawO;$('ncan').onclick=()=>{f.hidden=true};
+  $('nimg').onchange=e=>{const file=e.target.files[0];if(!file)return;const im=new Image();im.onload=()=>{const W=600,sc=Math.min(1,W/im.width),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);newImg=c.toDataURL('image/jpeg',.78);$('uph').innerHTML=`<img src="${newImg}" alt="">`;URL.revokeObjectURL(im.src)};im.src=URL.createObjectURL(file)};
+  $('nadd').onclick=()=>{const n=$('nn').value.trim(),p=Math.round(+$('np').value);if(!n){$('nerr').textContent='اكتب اسم الصنف';return}if(!(p>0)){$('nerr').textContent='اكتب السعر';return}
+    A.extra=A.extra||[];A.extra.push({n,d:$('nd').value.trim(),p,c:+$('nc').value,o:[...document.querySelectorAll('#no input:checked')].map(x=>x.value),tag:$('nt').value,img:newImg||undefined});
+    try{save('انضاف للمنيو ✓')}catch(err){A.extra.pop();$('nerr').textContent='الصورة كبيرة، جرّب صورة أصغر';return}drawItems()};
+}
 
 // ===== العروض والأكواد =====
 const IDEAS=['خصم 20% على الحلا لين الخميس','اطلب قهوتين والثالثة علينا ☕','توصيل مجاني فوق 50 ريال','استخدم كود SURA10 وخذ خصم 10%'];
@@ -198,7 +243,7 @@ function drawSeason(){$('seas').innerHTML=SEAS.map(([k,i,n,d])=>`<button type="b
 $('seas').onclick=e=>{const b=e.target.closest('button');if(!b)return;A.season=b.dataset.s||undefined;drawSeason();save('تغيّر الموسم ✓')};
 $('closed').onchange=()=>{A.closed=$('closed').checked;save(A.closed?'الموقع: مغلق اليوم ✓':'الموقع: مفتوح ✓')};
 $('cmsg').oninput=()=>{A.closedMsg=$('cmsg').value.trim()||undefined;save()};
-$('reset').onclick=()=>{if(!confirm('ترجّع كل الإعدادات للأصل؟'))return;A={items:{},codes:[],offer:{}};localStorage.removeItem(KEY);drawItems();drawOffers();drawSeason();save('رجعت الإعدادات للأصل ✓')};
+$('reset').onclick=()=>{if(!confirm('ترجّع كل الإعدادات للأصل؟'))return;A={items:{},codes:[],offer:{},extra:[]};localStorage.removeItem(KEY);drawItems();drawOffers();drawSeason();save('رجعت الإعدادات للأصل ✓')};
 </script>
 </body>
 </html>

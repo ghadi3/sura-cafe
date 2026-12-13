@@ -544,7 +544,10 @@ const menu=[
 // وضع التجربة: تنقرأ من ذاكرة هذا الجهاز. وبعد نشر سكربت قوقل تنقرأ من الشيت.
 const ADM=(()=>{try{return JSON.parse(localStorage.getItem('sura-admin'))||{}}catch(e){return {}}})();
 const TODAY=new Date().toISOString().slice(0,10),live=x=>x&&(!x.until||x.until>=TODAY);
+// أصناف جديدة أضافها صاحب المحل من اللوحة
+(ADM.extra||[]).forEach(x=>{if(!x||!x.n||!(+x.p>0))return;menu.push({n:[x.n,x.ne||x.n],d:[x.d||'',x.de||x.d||''],p:+x.p,c:+x.c||1,o:(x.o||[]).filter(k=>O[k]),t:x.tag==='new'?['جديد','New']:x.tag==='top'?['الأكثر طلبًا','Bestseller']:x.tag==='offer'?['عرض','Offer']:undefined,img:x.img,off:!!x.off,x:1})});
 const SOLD=new Set();Object.entries(ADM.items||{}).forEach(([i,v])=>{const m=menu[i];if(!m)return;if(+v.p>0)m.p=+v.p;if(v.off)SOLD.add(+i);if(v.tag==='none')delete m.t;else if(v.tag==='new')m.t=['جديد','New'];else if(v.tag==='top')m.t=['الأكثر طلبًا','Bestseller'];else if(v.tag==='offer')m.t=['عرض','Offer']});
+menu.forEach((m,i)=>{if(m.off)SOLD.add(i)});
 const CLOSED=!!ADM.closed;let DISC=0,CODE='';
 const SEASONS={ramadan:{acc:'#b8892b',w:['رمضان كريم','Ramadan Kareem'],d:['🌙 أجواء رمضان','🌙 Ramadan vibes']},eid:{acc:'#c2477a',w:['عيدكم مبارك','Eid Mubarak'],d:['🎉 كل عام وأنتم بخير','🎉 Happy Eid']},national:{acc:'#1f7a4d',w:['دام عزك يا وطن','Proud of home'],d:['💚 اليوم الوطني','💚 National Day']},winter:{acc:'#a5482c',w:['دفّي قلبك','Warm up'],d:['☕ مشروبات الشتاء','☕ Winter drinks']}};
 const SEA=SEASONS[ADM.season];if(SEA){T.hw=SEA.w;document.documentElement.style.setProperty('--acc',SEA.acc);document.documentElement.classList.add('season')}
@@ -577,7 +580,8 @@ const IMG=[
 ];
 const BG=['#f6d9a8','#f3e1c7','#ffd5c6','#ecd6c3','#e6d2bd','#e3d7ee','#d6e6ea','#f2d3b8','#f6e0c0','#f8d0d6','#ead9c8'];
 const PH={0:'dallah',5:'latte',9:'karkade',10:'cake'};
-const pic=i=>PH[i]?`<div class="pic" style="background:#efe1cd"><img src="img/${PH[i]}.jpg" alt="" loading="lazy"></div>`:`<div class="pic" style="background:${BG[i]}"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="gb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f2c46b"/><stop offset="1" stop-color="#b9822e"/></linearGradient></defs>${IMG[i]}</svg></div>`;
+const DEF={1:1,2:3,3:5,4:8};
+const pic=i=>menu[i].img?`<div class="pic" style="background:#efe1cd"><img src="${menu[i].img}" alt="" loading="lazy"></div>`:PH[i]?`<div class="pic" style="background:#efe1cd"><img src="img/${PH[i]}.jpg" alt="" loading="lazy"></div>`:`<div class="pic" style="background:${BG[i]||BG[DEF[menu[i].c]]}"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="gb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f2c46b"/><stop offset="1" stop-color="#b9822e"/></linearGradient></defs>${IMG[i]||IMG[DEF[menu[i].c]]}</svg></div>`;
 
 let cat=0;let lines=[];let cur=null;
 const $=id=>document.getElementById(id);
