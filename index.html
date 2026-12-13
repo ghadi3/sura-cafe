@@ -559,7 +559,9 @@ const menu=[
 ];
 // ===== إعدادات لوحة التحكم (admin.html) =====
 // وضع التجربة: تنقرأ من ذاكرة هذا الجهاز. وبعد نشر سكربت قوقل تنقرأ من الشيت.
-const ADM=(()=>{try{return JSON.parse(localStorage.getItem('sura-admin'))||{}}catch(e){return {}}})();
+// تجربة (دخلت اللوحة بـ1234 على هذا الجهاز): الإعدادات من ذاكرة الجهاز. غير كذا: من الشيت عن طريق السكربت (نسخة محفوظة + تحديث بالخلفية)
+const ADM_DEMO=(()=>{try{return localStorage.getItem('sura-admin-demo')==='1'}catch(e){return false}})();
+const ADM=(()=>{try{return JSON.parse(localStorage.getItem(ADM_DEMO?'sura-admin':'sura-cfg'))||{}}catch(e){return {}}})();
 const TODAY=new Date().toISOString().slice(0,10),live=x=>x&&(!x.until||x.until>=TODAY);
 // أصناف جديدة أضافها صاحب المحل من اللوحة
 (ADM.extra||[]).forEach(x=>{if(!x||!x.n||!(+x.p>0))return;menu.push({n:[x.n,x.ne||x.n],d:[x.d||'',x.de||x.d||''],p:+x.p,c:+x.c||1,o:(x.o||[]).filter(k=>O[k]),t:x.tag==='new'?['جديد','New']:x.tag==='top'?['الأكثر طلبًا','Bestseller']:x.tag==='offer'?['عرض','Offer']:undefined,img:x.img,off:!!x.off,x:1})});
@@ -568,7 +570,8 @@ menu.forEach((m,i)=>{if(m.off)SOLD.add(i)});
 const CLOSED=!!ADM.closed;let DISC=0,CODE='';
 const SEASONS={ramadan:{acc:'#b08a3e',w:['رمضان كريم','Ramadan Kareem'],d:['🌙 أجواء رمضان','🌙 Ramadan vibes']},eid:{acc:'#b5637e',w:['عيدكم مبارك','Eid Mubarak'],d:['🎉 كل عام وأنتم بخير','🎉 Happy Eid']},national:{acc:'#2f6b4f',w:['دام عزك يا وطن','Proud of home'],d:['💚 اليوم الوطني','💚 National Day']},winter:{acc:'#9c5a3c',w:['دفّي قلبك','Warm up'],d:['☕ مشروبات الشتاء','☕ Winter drinks']}};
 const SEA=SEASONS[ADM.season];if(SEA){T.hw=SEA.w;document.documentElement.style.setProperty('--acc',SEA.acc);document.documentElement.classList.add('season')}
-addEventListener('storage',e=>{if(e.key==='sura-admin')location.reload()});
+addEventListener('storage',e=>{if(e.key==='sura-admin'||e.key==='sura-cfg'||e.key==='sura-admin-demo')location.reload()});
+if(!ADM_DEMO&&ORDER_URL)fetch(ORDER_URL+'?action=cfg',{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!j.ok)return;const n=JSON.stringify(j.cfg||{}),o=localStorage.getItem('sura-cfg')||'{}';if(n!==o){localStorage.setItem('sura-cfg',n);if(!sessionStorage.getItem('sura-cfg-rl')){sessionStorage.setItem('sura-cfg-rl','1');location.reload()}}else sessionStorage.removeItem('sura-cfg-rl')}).catch(()=>{});
 // عبارة الواجهة المخصصة من اللوحة (نص، خط، لون، حجم)
 const HX=ADM.hero||{};if(HX.text)T.hw=[HX.text,HX.text];
 const HFONTS={amiri:'Amiri',ruqaa:'Aref Ruqaa',kufi:'Reem Kufi',messiri:'El Messiri',lalezar:'Lalezar'};

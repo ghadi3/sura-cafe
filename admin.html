@@ -116,7 +116,7 @@ input[type=range]{width:100%;accent-color:var(--ink)}
     <input class="pin" id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="••••">
     <button class="btn" id="enter">دخول</button>
     <div class="err" id="err"></div>
-    <div class="hint">للتجربة: 1234 للمالك (كل شي) · 5678 للكاشير (الطلبات بس)</div>
+    <div class="hint">للتجربة: 1234 للمالك (كل شي) · 5678 للكاشير (الطلبات بس)<br>رموزك الحقيقية تشتغل بعد نشر السكربت</div>
   </div>
 </section>
 
@@ -173,27 +173,41 @@ input[type=range]{width:100%;accent-color:var(--ink)}
 <div class="toast" id="toast">انحفظ ✓</div>
 
 <script>
-const $=id=>document.getElementById(id), KEY='sura-admin', PIN='1234';
+const $=id=>document.getElementById(id), KEY='sura-admin', API='https://script.google.com/macros/s/AKfycbyOY4X0WPw_jp_a7Vjkqm9awXRnQpEfAxjTJIkdqD3T_6ihhSZJkKIrLvW88Jzegbqe/exec';
+const DEMO=()=>sessionStorage.getItem('sura-adm-demo')==='1';
 const PH={0:'dallah',1:'finjan',2:'v60',5:'latte',9:'karkade',10:'cake'};
 const CATS=['','القهوة السعودية','القهوة المختصة','باردة','حلا'];
 let A={};try{A=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
-A.items=A.items||{};A.codes=A.codes||[];A.offer=A.offer||{};A.extra=A.extra||[];
+function norm(a){a=a&&typeof a==='object'?a:{};a.items=a.items||{};a.codes=a.codes||[];a.offer=a.offer||{};a.extra=a.extra||[];return a}
+A=norm(A);
 let menu=[];
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let tt;function save(msg='انحفظ ✓'){localStorage.setItem(KEY,JSON.stringify(A));const t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1400)}
+let tt,pt;function toast(msg,bad){const t=$('toast');t.textContent=msg;t.style.background=bad?'#c0392b':'';t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),bad?3500:1400)}
+function save(msg='انحفظ ✓'){const j=JSON.stringify(A);
+  if(DEMO()){localStorage.setItem(KEY,j);toast(msg);return}
+  localStorage.setItem('sura-cfg',j);toast(msg);clearTimeout(pt);
+  pt=setTimeout(async()=>{try{const r=await fetch(API,{method:'POST',body:JSON.stringify({action:'setcfg',pin:sessionStorage.getItem('sura-adm-pin'),cfg:A})});const o=await r.json();if(!o.ok)throw o}catch(e){toast(e&&e.err==='big'?'الإعدادات كبيرة، احذف صنف أو صورة':'ما انحفظ في النظام، تأكد من النت وجرّب مرة ثانية',true)}},700)}
 
 // الدخول
 const ROLES={'1234':'owner','5678':'staff'};let ROLE='owner';
-function enter(){const p=$('pin').value.trim(),r=ROLES[p];if(r){sessionStorage.setItem('sura-adm-in',r);sessionStorage.setItem('sura-adm-pin','1234');start()}else{$('err').textContent='الرمز غير صحيح';$('pin').value=''}}
+async function enter(){const p=$('pin').value.trim(),r=ROLES[p];if(!p)return;
+  if(r){sessionStorage.setItem('sura-adm-in',r);sessionStorage.setItem('sura-adm-pin','1234');sessionStorage.setItem('sura-adm-demo','1');try{localStorage.setItem('sura-admin-demo','1')}catch(e){}start();return}
+  $('err').textContent='جاري التحقق…';
+  try{const j=await(await fetch(API+'?action=role&pin='+encodeURIComponent(p),{cache:'no-store'})).json();
+    if(j.ok&&(j.role==='owner'||j.role==='staff')){sessionStorage.setItem('sura-adm-in',j.role);sessionStorage.setItem('sura-adm-pin',p);sessionStorage.removeItem('sura-adm-demo');try{localStorage.removeItem('sura-admin-demo')}catch(e){}$('err').textContent='';start();return}}catch(e){}
+  $('err').textContent='الرمز غير صحيح';$('pin').value=''}
 $('enter').onclick=enter;$('pin').onkeydown=e=>{if(e.key==='Enter')enter()};
 if(sessionStorage.getItem('sura-adm-in'))start();
-$('out').onclick=()=>{sessionStorage.removeItem('sura-adm-in');sessionStorage.removeItem('sura-adm-pin');location.reload()};
+$('out').onclick=()=>{['sura-adm-in','sura-adm-pin','sura-adm-demo'].forEach(k=>sessionStorage.removeItem(k));location.reload()};
 
 async function start(){
   $('login').hidden=true;$('app').hidden=false;ROLE=sessionStorage.getItem('sura-adm-in')==='staff'?'staff':'owner';document.body.classList.toggle('staff',ROLE==='staff');
-  if(ROLE==='staff')document.querySelector('.demo').textContent='دخول الكاشير: الطلبات بس';
+  if(!DEMO())document.querySelector('.demo').textContent=ROLE==='staff'?'دخول الكاشير: الطلبات بس':'متصل بنظامك ✓ التعديلات تبان عند كل الزباين';
+  else if(ROLE==='staff')document.querySelector('.demo').textContent='تجربة · دخول الكاشير: الطلبات بس';
   const want=new URLSearchParams(location.search).get('tab');if(ROLE==='staff'||!want){location.replace('cashier.html?embed=1');return}
   const tb=document.querySelector(`#tabs [data-tab="${want}"]`);if(tb)tb.click();
+  if(!DEMO()){try{const j=await(await fetch(API+'?action=cfg',{cache:'no-store'})).json();if(j.ok)A=norm(j.cfg)}catch(e){toast('ما قدرنا نجيب إعداداتك، تأكد من النت',true)}}
+  else{try{A=norm(JSON.parse(localStorage.getItem(KEY)))}catch(e){}}
   try{const t=await(await fetch('index.html',{cache:'no-store'})).text();const a=t.indexOf('const menu=[')+11,b=t.indexOf('\n];',a)+2;menu=new Function('return '+t.slice(a,b))()}
   catch(e){$('items').innerHTML='<div class="card">ما قدرنا نقرأ المنيو. افتح اللوحة من رابط الموقع نفسه.</div>'}
   drawItems();drawOffers();drawSeason();drawHero();
@@ -246,8 +260,12 @@ function openForm(){const f=$('nform');if(!f.hidden){f.hidden=true;return}f.hidd
   const drawO=()=>{const d=ODEF[$('nc').value]||[];$('no').innerHTML=Object.keys(ONAME).map(k=>`<label><input type="checkbox" value="${k}"${d.includes(k)?' checked':''}>${ONAME[k]}</label>`).join('')};drawO();
   $('nc').onchange=drawO;$('ncan').onclick=()=>{f.hidden=true};
   $('nimg').onchange=e=>{const file=e.target.files[0];if(!file)return;const im=new Image();im.onload=()=>{const W=600,sc=Math.min(1,W/im.width),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);newImg=c.toDataURL('image/jpeg',.78);$('uph').innerHTML=`<img src="${newImg}" alt="">`;URL.revokeObjectURL(im.src)};im.src=URL.createObjectURL(file)};
-  $('nadd').onclick=()=>{const n=$('nn').value.trim(),p=Math.round(+$('np').value);if(!n){$('nerr').textContent='اكتب اسم الصنف';return}if(!(p>0)){$('nerr').textContent='اكتب السعر';return}
-    A.extra=A.extra||[];A.extra.push({n,d:$('nd').value.trim(),p,c:+$('nc').value,o:[...document.querySelectorAll('#no input:checked')].map(x=>x.value),tag:$('nt').value,img:newImg||undefined});
+  $('nadd').onclick=async()=>{const n=$('nn').value.trim(),p=Math.round(+$('np').value);if(!n){$('nerr').textContent='اكتب اسم الصنف';return}if(!(p>0)){$('nerr').textContent='اكتب السعر';return}
+    let img=newImg||undefined;
+    if(img&&!DEMO()){$('nadd').disabled=true;$('nerr').textContent='جاري رفع الصورة…';
+      try{const o=await(await fetch(API,{method:'POST',body:JSON.stringify({action:'img',pin:sessionStorage.getItem('sura-adm-pin'),data:img})})).json();if(!o.ok)throw 0;img=o.url}
+      catch(e){$('nadd').disabled=false;$('nerr').textContent='ما قدرنا نرفع الصورة، جرّب مرة ثانية';return}}
+    A.extra=A.extra||[];A.extra.push({n,d:$('nd').value.trim(),p,c:+$('nc').value,o:[...document.querySelectorAll('#no input:checked')].map(x=>x.value),tag:$('nt').value,img});
     try{save('انضاف للمنيو ✓')}catch(err){A.extra.pop();$('nerr').textContent='الصورة كبيرة، جرّب صورة أصغر';return}drawItems()};
 }
 
@@ -292,7 +310,7 @@ $('hbold').onchange=()=>{hx().bold=$('hbold').checked;prevH();save()};
 $('hreset').onclick=()=>{A.hero={};drawHero();save('رجعت العبارة للأصل ✓')};
 $('closed').onchange=()=>{A.closed=$('closed').checked;save(A.closed?'الموقع: مغلق اليوم ✓':'الموقع: مفتوح ✓')};
 $('cmsg').oninput=()=>{A.closedMsg=$('cmsg').value.trim()||undefined;save()};
-$('reset').onclick=()=>{if(!confirm('ترجّع كل الإعدادات للأصل؟'))return;A={items:{},codes:[],offer:{},extra:[]};localStorage.removeItem(KEY);drawItems();drawOffers();drawSeason();drawHero();save('رجعت الإعدادات للأصل ✓')};
+$('reset').onclick=()=>{if(!confirm('ترجّع كل الإعدادات للأصل؟'))return;A=norm({});if(DEMO())localStorage.removeItem(KEY);drawItems();drawOffers();drawSeason();drawHero();save('رجعت الإعدادات للأصل ✓')};
 </script>
 </body>
 </html>
