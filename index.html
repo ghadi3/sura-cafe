@@ -568,6 +568,10 @@ const CLOSED=!!ADM.closed;let DISC=0,CODE='';
 const SEASONS={ramadan:{acc:'#b08a3e',w:['رمضان كريم','Ramadan Kareem'],d:['🌙 أجواء رمضان','🌙 Ramadan vibes']},eid:{acc:'#b5637e',w:['عيدكم مبارك','Eid Mubarak'],d:['🎉 كل عام وأنتم بخير','🎉 Happy Eid']},national:{acc:'#2f6b4f',w:['دام عزك يا وطن','Proud of home'],d:['💚 اليوم الوطني','💚 National Day']},winter:{acc:'#9c5a3c',w:['دفّي قلبك','Warm up'],d:['☕ مشروبات الشتاء','☕ Winter drinks']}};
 const SEA=SEASONS[ADM.season];if(SEA){T.hw=SEA.w;document.documentElement.style.setProperty('--acc',SEA.acc);document.documentElement.classList.add('season')}
 addEventListener('storage',e=>{if(e.key==='sura-admin')location.reload()});
+// عبارة الواجهة المخصصة من اللوحة (نص، خط، لون، حجم)
+const HX=ADM.hero||{};if(HX.text)T.hw=[HX.text,HX.text];
+const HFONTS={amiri:'Amiri',ruqaa:'Aref Ruqaa',kufi:'Reem Kufi',messiri:'El Messiri',lalezar:'Lalezar'};
+
 
 const IMG=[
 // 0 dallah
@@ -715,6 +719,10 @@ if(ADM.season==='winter'){for(let k=0;k<18;k++){const w=R(3,6);add(`<i class="bi
  document.documentElement.style.setProperty('--bg','light-dark(#efe2d2,#1a120d)')}
 const h=document.querySelector('.hero h1');const pill=document.createElement('div');pill.className='spill';pill.dataset.t='spill';T.spill=SEA.d;pill.textContent=w(...SEA.d);h.before(pill)}
 document.querySelectorAll('[data-add]').forEach(b=>{if(SOLD.has(+b.dataset.add)){b.disabled=true;const sp=b.querySelector('span');sp.dataset.t='soldout';sp.textContent=w(...T.soldout)}})})();
+// تطبيق شكل العبارة
+(()=>{const h=document.querySelector('.hero h1');if(!h)return;const f=HFONTS[HX.font];
+if(f&&HX.font!=='amiri'){const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+f.replace(/ /g,'+')+':wght@400;700&display=swap';document.head.append(l);h.style.fontFamily=`'${f}',serif`}
+if(HX.color)h.style.color=HX.color;if(+HX.size)h.style.fontSize=`clamp(${Math.round(HX.size*.7)}px,${(HX.size/4.2).toFixed(1)}vw,${HX.size}px)`;if(HX.bold)h.style.fontWeight=700})();
 // ظهور ناعم للعناصر مع النزول
 (()=>{const els=document.querySelectorAll('[data-r]');if(!('IntersectionObserver' in window)){els.forEach(e=>e.classList.add('shown'));return}
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('shown');io.unobserve(e.target)}}),{threshold:.15,rootMargin:'0px 0px -6% 0px'});els.forEach(e=>io.observe(e))})();
