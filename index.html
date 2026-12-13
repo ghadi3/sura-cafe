@@ -67,6 +67,7 @@ button:active{transform:scale(.92)}
 <button class="lang" id="lang">EN</button>
 <button class="cartbtn" id="openCart" aria-label="افتح الطلب"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span data-t="cart">طلبك</span><span id="count">0</span></button>
 </div></nav>
+<div class="offerbar" id="offerbar" hidden></div>
 <div class="tblbar" id="tblbar" hidden>🪑 <span data-t="tb1">أنت على طاولة</span> <b id="tblN"></b> · <span data-t="tb2">اطلب من جوالك، وبيرن جوالك لما يجهز طلبك</span></div>
 
 <style>
@@ -98,6 +99,17 @@ button:active{transform:scale(.92)}
 .cue{margin-top:26px;font-size:12px;color:var(--mut);animation:bob 2s infinite}
 @keyframes bob{50%{transform:translateY(6px)}}
 @media(min-width:900px){.scene .bigw{top:8vh}}
+.offerbar{background:var(--acc);color:#fff;text-align:center;font-weight:600;font-size:14px;padding:9px 16px;position:relative;z-index:4}
+.offerbar.closed{background:#7a1f1f}
+.spill{display:inline-block;background:var(--acc);color:#fff;border-radius:99px;padding:6px 16px;font-size:14px;font-weight:600;margin-top:2vh}
+.season .hero .bigw{font-size:clamp(2.8rem,12vw,7.5rem)}
+.item.sold{opacity:.55}.item.sold .pic{filter:grayscale(1)}
+.soldout{background:var(--line);color:var(--ink);border-radius:12px;padding:10px 14px;font-weight:600;font-size:14px}
+.buy:disabled{opacity:.5}
+.code{display:flex;gap:8px;margin-top:14px}.code input{flex:1;border:1.5px solid var(--line);background:none;color:var(--ink);border-radius:12px;padding:10px 12px;font:inherit;text-transform:uppercase}
+.code button{border:0;background:var(--ink);color:var(--bg);border-radius:12px;padding:0 16px;font-weight:600}
+.cmsg{margin:6px 0 0;font-size:14px;min-height:0}.cmsg.ok{color:#1f9d55}.cmsg.bad{color:#c0392b}
+.tot.dl{font-size:16px;color:#1f9d55;margin:8px 0 -8px}
 :root[data-mode=dark] .shot img{-webkit-mask-image:none;mask-image:none;border-radius:999px 999px 30px 30px;box-shadow:0 30px 60px #0008,0 0 0 1px #ffffff14;filter:none}
 :root[data-mode=dark] .shot{width:min(68vw,380px)}
 :root[data-mode=dark] .hero .shot{margin-top:2vh}:root[data-mode=dark] .hero p{margin-top:3vh}:root[data-mode=dark] .feat{margin-top:3vh}
@@ -337,6 +349,8 @@ textarea.note{width:100%;min-height:70px;border:1.5px solid var(--line);border-r
 <h3 id="ct" data-t="cart">طلبك</h3>
 <div id="step1">
 <div id="lines"></div>
+<div class="code" id="codebox" hidden><input id="fcode" placeholder="عندك كود خصم؟ · Promo code" autocomplete="off"><button type="button" id="applyc" data-t="apply">تطبيق</button></div><p class="cmsg" id="cmsg"></p>
+<div class="tot dl" id="dline" hidden><span data-t="disc">الخصم</span><span id="dval"></span></div>
 <div class="tot"><span data-t="total">المجموع</span><span id="total">0 ر.س</span></div>
 <button class="go" id="next" data-t="next">متابعة الطلب</button>
 </div>
@@ -400,6 +414,7 @@ const ORDER_URL='https://script.google.com/macros/s/AKfycbyOY4X0WPw_jp_a7Vjkqm9a
 let L=0;try{L=localStorage.getItem('sura-lang')==='en'?1:0}catch(e){}
 const w=(a,e)=>L?e:a;
 const T={
+soldout:['نفد اليوم','Sold out'],apply:['تطبيق','Apply'],disc:['الخصم','Discount'],
 hw:['على مهل','Slow sips'],cnew:['شوف جديدنا ↓','See what\'s new ↓'],cue:['انزل ↓','Scroll ↓'],
 w_new:['جديدنا','New'],k_new:['حلا · جديد','Sweets · New'],n_cake:['ماتيلدا كيك','Matilda cake'],p_cake:['ثلاث طبقات شوكولاتة، وصوص فدج دافي يسيل على الأطراف.','Three chocolate layers with warm fudge dripping down the sides.'],
 addit:['أضفه لطلبك','Add to order'],sar:['ر.س','SAR'],
@@ -450,7 +465,7 @@ you.on('dragend',()=>setDest(you.getLatLng()));map.on('click',e=>setDest(e.latln
 function km(a,b){const r=Math.PI/180,x=Math.sin((b[0]-a[0])*r/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin((b[1]-a[1])*r/2)**2;return 6371*2*Math.asin(Math.sqrt(x))*1.3}
 function setDest(ll){dest=[+ll.lat.toFixed(6),+ll.lng.toFixed(6)];
 if(DEMO&&km(CAFE,dest)>DEL.maxKm){CAFE=[dest[0]+0.02,dest[1]+0.02];cafeM.setLatLng(CAFE);cRing.setLatLng(CAFE);map.fitBounds([CAFE,dest],{padding:[40,40]});setTimeout(()=>$('locMsg').textContent=w('نموذج تجريبي: حطينا الكافيه قريب منك عشان تجرب التوصيل','Demo: we placed the café near you so you can try delivery'),900)}you.setLatLng(ll).setOpacity(1);map.panTo(ll);delInfo();rgeo()}
-function sub(){return lines.reduce((s,l)=>s+unit(l)*l.q,0)}
+function sub(){const s=lines.reduce((s,l)=>s+unit(l)*l.q,0);return s-Math.round(s*DISC/100)}
 function dcalc(){if(ck.ot!==2)return {fee:0};if(!dest)return {fee:null};const d=km(CAFE,dest);if(d>DEL.maxKm)return {d,out:true,fee:null};
 let fee=DEL.base+Math.max(0,Math.ceil(d-DEL.baseKm))*DEL.perKm;if(sub()>=DEL.free)fee=0;if(ck.ds===1)fee+=DEL.fast;
 const t=Math.max(15,[10,15,30][ck.wh]+Math.round(10+d*3)-(ck.ds?8:0));return {d,fee,t}}
@@ -497,6 +512,16 @@ const menu=[
 {n:['آيس تي كركديه','Iced hibiscus tea'],d:['كركديه منقوع بارد مع شريحة ليمون','Cold-steeped hibiscus with a lemon slice'],p:15,c:3,o:['ice','sug']},
 {n:['ماتيلدا كيك','Matilda cake'],d:['طبقات شوكولاتة مع صوص الفدج','Chocolate layers with fudge glaze'],p:26,c:4,t:['جديد','New'],o:['warm']}
 ];
+// ===== إعدادات لوحة التحكم (admin.html) =====
+// وضع التجربة: تنقرأ من ذاكرة هذا الجهاز. وبعد نشر سكربت قوقل تنقرأ من الشيت.
+const ADM=(()=>{try{return JSON.parse(localStorage.getItem('sura-admin'))||{}}catch(e){return {}}})();
+const TODAY=new Date().toISOString().slice(0,10),live=x=>x&&(!x.until||x.until>=TODAY);
+const SOLD=new Set();Object.entries(ADM.items||{}).forEach(([i,v])=>{const m=menu[i];if(!m)return;if(+v.p>0)m.p=+v.p;if(v.off)SOLD.add(+i);if(v.tag==='none')delete m.t;else if(v.tag==='new')m.t=['جديد','New'];else if(v.tag==='top')m.t=['الأكثر طلبًا','Bestseller'];else if(v.tag==='offer')m.t=['عرض','Offer']});
+const CLOSED=!!ADM.closed;let DISC=0,CODE='';
+const SEASONS={ramadan:{acc:'#b8892b',w:['رمضان كريم','Ramadan Kareem'],d:['🌙 أجواء رمضان','🌙 Ramadan vibes']},eid:{acc:'#c2477a',w:['عيدكم مبارك','Eid Mubarak'],d:['🎉 كل عام وأنتم بخير','🎉 Happy Eid']},national:{acc:'#1f7a4d',w:['دام عزك يا وطن','Proud of home'],d:['💚 اليوم الوطني','💚 National Day']},winter:{acc:'#a5482c',w:['دفّي قلبك','Warm up'],d:['☕ مشروبات الشتاء','☕ Winter drinks']}};
+const SEA=SEASONS[ADM.season];if(SEA){T.hw=SEA.w;document.documentElement.style.setProperty('--acc',SEA.acc);document.documentElement.classList.add('season')}
+addEventListener('storage',e=>{if(e.key==='sura-admin')location.reload()});
+
 const IMG=[
 // 0 dallah
 `<ellipse cx="60" cy="104" rx="30" ry="5" fill="#0002"/><path d="M42 102 Q36 76 48 58 L52 44 Q60 38 68 44 L72 58 Q84 76 78 102Z" fill="url(#gb)"/><path d="M64 44 L68 44 L72 58 Q84 76 78 102 L68 102 Q74 76 66 58Z" fill="#9b6a24" opacity=".35"/><path d="M48 58 Q30 50 22 36 L18 32 L25 33 Q32 46 50 54Z" fill="url(#gb)"/><path d="M76 66 Q92 64 90 80 Q88 90 77 90" fill="none" stroke="#b9822e" stroke-width="5" stroke-linecap="round"/><path d="M52 44 Q60 32 68 44Z" fill="#d9a54b"/><circle cx="60" cy="32" r="4" fill="#f2c46b"/>`,
@@ -534,22 +559,22 @@ const unit=l=>menu[l.i].p+ext(l.i,l.sel);
 const countOf=i=>lines.filter(l=>l.i===i).reduce((a,l)=>a+l.q,0);
 function tabs(){$('tabs').innerHTML=cats.map((c,j)=>`<button aria-pressed="${j===cat}" data-c="${j}">${w(...c)}</button>`).join('')}
 const ctl=i=>{const n=countOf(i);return `${n?`<span class="cnt" id="q${i}">${n} ${w(...T.inorder)}</span> `:''}<button class="add" data-i="${i}" aria-label="${w(...T.add)} ${w(...menu[i].n)}"><b>+</b>${w(...T.add)}</button>`};
-function grid(){$('grid').innerHTML=menu.map((m,i)=>cat&&m.c!==cat?'':`<div class="item${countOf(i)?' in':''}" id="it${i}">${pic(i)}${m.t?`<span class="tag">${w(...m.t)}</span>`:''}<h3>${w(...m.n)}</h3><p>${w(...m.d)}</p><div class="row"><span class="price">${m.p} <small>${cur$()}</small></span><span id="c${i}" style="display:flex;align-items:center;gap:8px">${ctl(i)}</span></div></div>`).join('')}
+function grid(){$('grid').innerHTML=menu.map((m,i)=>cat&&m.c!==cat?'':`<div class="item${countOf(i)?' in':''}${SOLD.has(i)?' sold':''}" id="it${i}">${pic(i)}${m.t?`<span class="tag">${w(...m.t)}</span>`:''}<h3>${w(...m.n)}</h3><p>${w(...m.d)}</p><div class="row"><span class="price">${m.p} <small>${cur$()}</small></span><span id="c${i}" style="display:flex;align-items:center;gap:8px">${SOLD.has(i)?`<span class="soldout">${w('نفد اليوم','Sold out')}</span>`:ctl(i)}</span></div></div>`).join('')}
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function again(el,c){if(!el)return;el.classList.remove(c);void el.offsetWidth;el.classList.add(c)}
 function fly(from){if(still||!from)return;const a=from.getBoundingClientRect(),bar=$('fbar'),t=(bar.classList.contains('show')?bar:$('openCart')).getBoundingClientRect();const d=document.createElement('div');d.className='fly';document.body.appendChild(d);const x0=a.left+a.width/2-11,y0=a.top+a.height/2-11,x1=t.left+t.width/2-11,y1=t.top+t.height/2-11;d.animate([{transform:`translate(${x0}px,${y0}px) scale(1)`},{transform:`translate(${(x0+x1)/2}px,${Math.min(y0,y1)-90}px) scale(1.3)`,offset:.45},{transform:`translate(${x1}px,${y1}px) scale(.4)`,opacity:.6}],{duration:650,easing:'cubic-bezier(.5,0,.6,1)'}).onfinish=()=>d.remove()}
 let tt;function toast(s){const t=$('toast');t.textContent=s;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1400)}
 function sync(i){const c=$('c'+i);if(c)c.innerHTML=ctl(i);const it=$('it'+i);if(it)it.classList.toggle('in',countOf(i)>0)}
 function summary(l,lg){const W=(a,e)=>lg?e:a;const m=menu[l.i];const parts=m.o.filter(k=>l.sel[k]!==O[k][2]).map(k=>`${W(...O[k][0])}: ${W(...O[k][1][l.sel[k]])}`);if(l.note)parts.push(`${W(...T.note1)}: ${l.note}`);return parts.join(lg?', ':'، ')}
-function open(i,btn){const m=menu[i];cur={i,btn,q:1,sel:Object.fromEntries(m.o.map(k=>[k,O[k][2]]))};$('note').value='';$('cq').textContent=1;drawOpts();$('cust').classList.add('on')}
+function open(i,btn){if(SOLD.has(i)||CLOSED)return;const m=menu[i];cur={i,btn,q:1,sel:Object.fromEntries(m.o.map(k=>[k,O[k][2]]))};$('note').value='';$('cq').textContent=1;drawOpts();$('cust').classList.add('on')}
 function drawOpts(){if(!cur)return;const m=menu[cur.i];$('cn').textContent=w(...m.n);$('cpic').innerHTML=pic(cur.i);$('opts').innerHTML=m.o.map(k=>{const D=O[k][3],X=O[k][4];return `<div class="opt"><h4>${w(...O[k][0])}</h4><div class="chips${D?' big':''}">${O[k][1].map((v,j)=>`<button data-k="${k}" data-j="${j}" aria-pressed="${cur.sel[k]===j}"><span>${w(...v)}${X&&X[j]?` <em>+${X[j]} ${cur$()}</em>`:''}</span>${D?`<small>${w(...D[j])}</small>`:''}</button>`).join('')}</div></div>`}).join('');$('cd').textContent=`${m.p+ext(cur.i,cur.sel)} ${cur$()}`}
 function commit(){const {i,btn,q,sel}=cur;const note=$('note').value.trim();const same=lines.find(l=>l.i===i&&l.note===note&&JSON.stringify(l.sel)===JSON.stringify(sel));if(same)same.q+=q;else lines.push({i,q,sel:{...sel},note});$('cust').classList.remove('on');sync(i);render();fly(btn);again($('it'+i),'flash');again($('q'+i),'bump');setTimeout(()=>{again($('openCart'),'bump');again($('count'),'bump');again($('fbar'),'bump')},still?0:560);toast(`${w(...T.added)} ${w(...menu[i].n)}`)}
 function render(){
 let sum=0,cnt=0,msg=w(...T.hi)+'\n';
 $('lines').innerHTML=lines.length?lines.map((l,x)=>{const m=menu[l.i],s=summary(l,L);sum+=unit(l)*l.q;cnt+=l.q;msg+=`- ${w(...m.n)} × ${l.q}${s?` (${s})`:''}\n`;return `<div class="line"><div class="info"><b>${w(...m.n)}</b>${s?`<small>${esc(s)}</small>`:''}</div><div class="qty"><button data-m="${x}" aria-label="-">−</button><b>${l.q}</b><button data-p="${x}" aria-label="+">+</button></div></div>`}).join(''):`<p>${w(...T.empty)}</p>`;
 msg+=`${w(...T.total)}: ${sum} ${cur$()}`;
-$('total').textContent=sum+' '+cur$();$('count').textContent=cnt;$('count').classList.toggle('has',cnt>0);
-$('fn').textContent=cnt;$('ft').textContent=sum+' '+cur$();$('fbar').classList.toggle('show',cnt>0);
+const dsc=Math.round(sum*DISC/100);$('dline').hidden=!dsc;$('dval').textContent='−'+dsc+' '+cur$();$('total').textContent=(sum-dsc)+' '+cur$();$('count').textContent=cnt;$('count').classList.toggle('has',cnt>0);
+$('fn').textContent=cnt;$('ft').textContent=(sum-dsc)+' '+cur$();$('fbar').classList.toggle('show',cnt>0);
 $('next').disabled=!cnt;updConfirm();
 }
 function lang(){const h=document.documentElement;h.lang=L?'en':'ar';h.dir=L?'ltr':'rtl';document.querySelectorAll('[data-t]').forEach(e=>{e.textContent=w(...T[e.dataset.t])});$('note').placeholder=w(...T.ph);$('lang').textContent=L?'عربي':'EN';$('lang').setAttribute('aria-label',L?'التبديل إلى العربية':'Switch to English');document.title=L?'Sura Café':'كافيه سُرى';mode();wa();tabs();grid();render();drawOpts();if(!$('step2').hidden)form()}
@@ -600,7 +625,7 @@ if(dc.out)return bad('fdist',w('موقعك خارج نطاق التوصيل','Yo
 try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}
 const no='S-'+(10000+Math.floor(Date.now()/1000)%90000);$('ono').textContent='#'+no;lastNo=no;wa();
 let sum=0;const rows=lines.map(l=>{sum+=unit(l)*l.q;return [`${w(...menu[l.i].n)} × ${l.q}`,`${unit(l)*l.q} ${cur$()}`]});
-const eta=ck.ot===2?dc.t||40:[10,15,30][ck.wh],fee=dc.fee||0,tot=sum+fee;
+const eta=ck.ot===2?dc.t||40:[10,15,30][ck.wh],fee=dc.fee||0,dsc=Math.round(sum*DISC/100),tot=sum-dsc+fee;if(dsc)rows.push([w('خصم','Discount')+' ('+CODE+')','−'+dsc+' '+cur$()]);
 const addr=ck.ot===2?[$('fdist').value.trim(),$('fstreet').value.trim(),$('fbldg').value.trim()&&w('مبنى ','Bldg ')+$('fbldg').value.trim(),$('fland').value.trim()].filter(Boolean).join('، '):'';
 rows.push([w(...T.otype),w(...OT[ck.ot])+(ck.ot===2?' · '+w(...DS[ck.ds]):'')]);if(ck.ot===2)rows.push([w(...T.addr3),addr],[w(...T.d_hand),w(...HO[ck.ho])],[w(...T.d_fee),fee?`${fee} ${cur$()}`:w('مجاني','Free')]);
 rows.push([w(...T.pay),w(...PYL()[ck.py])],[w(...T.eta),`${eta} ${w(...T.min)}`],[w(...T.total),`${tot} ${cur$()}`]);
@@ -608,7 +633,7 @@ const R=$('rcpt');R.textContent='';for(const [a,b] of rows){const d=document.cre
 const st=ck.ot===2?[T.s1,T.s2,T.s4,T.s5]:[T.s1,T.s2,T.s3];$('track').innerHTML=st.map((s,j)=>`<li id="tr${j}"><i>${j+1}</i><span>${w(...s)}</span></li>`).join('');
 ord={no,ph:ph.slice(-4),del:ck.ot===2,tbl:ck.ot===1,pager:ck.ot!==2,steps:st,cash:ck.ot===1&&PYL()===PYT&&ck.py===1};$('payBox').hidden=!ord.cash;$('payNo').textContent='#'+no;$('payAmt').textContent=`${tot} ${cur$()}`;lastIdx=-1;stopRing();$('pagerCard').hidden=!ord.pager;$('demoP').hidden=false;if(ord.pager)wake();
 step(3);tk.forEach(clearTimeout);tk=[];st.forEach((_,j)=>tk.push(setTimeout(()=>showStep(j),[300,3500,8000,13000][j])));startTrack();
-if(ORDER_URL){const items=lines.map(l=>{const s=summary(l,0);return `${menu[l.i].n[0]} × ${l.q}${s?` (${s})`:''}`}).join(' | ');
+if(ORDER_URL){const items=lines.map(l=>{const s=summary(l,0);return `${menu[l.i].n[0]} × ${l.q}${s?` (${s})`:''}`}).join(' | ')+(DISC?` | خصم ${CODE} ${DISC}%`:'');
 fetch(ORDER_URL,{method:'POST',mode:'no-cors',body:JSON.stringify({no,name:nm,phone:ph,items,type:OT[ck.ot][0]+(ck.ot===2?' - '+DS[ck.ds][0]:''),place:ck.ot===2?[addr0(),'التسليم: '+HO[ck.ho][0],$('fdrv').value.trim()&&'للمندوب: '+$('fdrv').value.trim(),dc.d!=null&&dc.d.toFixed(1)+' كم','رسوم التوصيل: '+fee,dest&&`https://maps.google.com/?q=${dest[0]},${dest[1]}`].filter(Boolean).join(' | '):ck.ot===1?'طاولة '+$('ftable').value.trim():'',when:WH[ck.wh][0],pay:PYL()[ck.py][0],total:tot})}).catch(()=>{})}
 lines=[];menu.forEach((_,i)=>sync(i));render()};
 $('again').onclick=()=>{tk.forEach(clearTimeout);clearInterval(trackT);stopRing();ord=null;$('sheet').classList.remove('on');step(1);$('step2').reset()};
@@ -618,6 +643,16 @@ $('closeCart').onclick=()=>$('sheet').classList.remove('on');
 $('closeCust').onclick=()=>$('cust').classList.remove('on');
 for(const id of ['sheet','cust'])$(id).onclick=e=>{if(e.target.id===id)$(id).classList.remove('on')};
 if(TBL){ck.ot=1;ck.py=0;$('otWrap').hidden=true;$('ftable').value=$('ftable').defaultValue=TBL;$('ftable').readOnly=true;$('tblN').textContent=TBL;$('tblbar').hidden=false}
+// تطبيق إعدادات لوحة التحكم على الصفحة
+(()=>{const ob=$('offerbar');
+if(CLOSED){ob.hidden=false;ob.className='offerbar closed';ob.textContent=ADM.closedMsg||w('مغلقين اليوم 🙏 تقدر تتصفح المنيو، ونشوفك بكرة','Closed today 🙏 Browse the menu and see you tomorrow')}
+else if(ADM.offer&&ADM.offer.on&&ADM.offer.text&&live(ADM.offer)){ob.hidden=false;ob.textContent='🔥 '+ADM.offer.text}
+$('codebox').hidden=!(ADM.codes||[]).some(x=>x.on!==false&&x.c&&live(x));
+$('applyc').onclick=()=>{const c=$('fcode').value.trim().toUpperCase(),k=(ADM.codes||[]).find(x=>x.on!==false&&x.c&&x.c.toUpperCase()===c&&live(x));
+if(k){DISC=Math.min(90,+k.pct||0);CODE=k.c.toUpperCase();$('cmsg').className='cmsg ok';$('cmsg').textContent=w(`تم! خصم ${DISC}% على طلبك`,`Done! ${DISC}% off your order`)}
+else{DISC=0;CODE='';$('cmsg').className='cmsg bad';$('cmsg').textContent=w('الكود غير صحيح أو منتهي','Invalid or expired code')}render()};
+if(SEA){const h=document.querySelector('.hero .bigw');const pill=document.createElement('div');pill.className='spill';pill.dataset.t='spill';T.spill=SEA.d;pill.textContent=w(...SEA.d);h.before(pill)}
+document.querySelectorAll('[data-add]').forEach(b=>{if(SOLD.has(+b.dataset.add)){b.disabled=true;const sp=b.querySelector('span');sp.dataset.t='soldout';sp.textContent=w(...T.soldout)}})})();
 // أزرار "أضفه لطلبك" في مشاهد العرض
 document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>open(+b.dataset.add,b));
 // حركة المشاهد مع النزول
