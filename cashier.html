@@ -76,7 +76,7 @@ header h1{font-size:20px;margin:0;display:flex;align-items:center;gap:8px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 .emb body{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
-.emb header h1,.emb #out,.emb header a[href^="qr"]{display:none}.emb header{position:sticky;top:0}
+.emb header h1,.emb #out,.emb header a[href^="qr"],.emb header a[href^="board"]{display:none}.emb header{position:sticky;top:0}
 .pnav{background:#2b1a12;color:#f3e6d6;padding:12px 16px 0;font-family:inherit}
 .pnav .r{display:flex;align-items:center;gap:6px}.pnav h2{font-size:1.1rem;flex:1;margin:0}
 .pnav a.v,.pnav button.v{background:#f3e6d61a;border:1px solid #f3e6d644;color:#f3e6d6;border-radius:99px;padding:6px 10px;font-size:12px;text-decoration:none;font-weight:600;white-space:nowrap;font-family:inherit;cursor:pointer}
@@ -208,7 +208,7 @@ if(saved){$('pin').value=saved}
 // داخل لوحة سُرى: شريط اللوحة فوق، ويدخل تلقائيًا برمز اللوحة
 if(new URLSearchParams(location.search).has('embed')){const role=sessionStorage.getItem('sura-adm-in');if(!role)location.replace('admin.html');else{
 if(role==='staff')document.documentElement.classList.add('pstaff');
-document.body.insertAdjacentHTML('afterbegin',`<nav class="pnav"><div class="r"><h2>لوحة سُرى</h2><a class="v own" href="qr.html" target="_blank">🔳 الباركود</a><a class="v" href="./" target="_blank">الموقع ↗</a><button class="v" id="pout">خروج</button></div>
+document.body.insertAdjacentHTML('afterbegin',`<nav class="pnav"><div class="r"><h2>لوحة سُرى</h2><a class="v own" href="board.html" target="_blank" title="افتحها على تلفزيون الكافيه">📺 شاشة العرض</a><a class="v own" href="qr.html" target="_blank">🔳 الباركود</a><a class="v" href="./" target="_blank">الموقع ↗</a><button class="v" id="pout">خروج</button></div>
 <div class="tb"><a class="on" href="cashier.html?embed=1">🧾 الطلبات</a><a class="own" href="admin.html?tab=items">🍰 الأصناف</a><a class="own" href="admin.html?tab=offers">🔥 العروض</a><a class="own" href="admin.html?tab=season">🌙 الموسم</a></div></nav>`);
 document.getElementById('pout').onclick=()=>{try{sessionStorage.removeItem('sura-adm-in');sessionStorage.removeItem('sura-adm-pin');localStorage.removeItem('sura-pin')}catch(e){}location.href='admin.html'};}document.documentElement.classList.add('emb');let ep='';try{ep=sessionStorage.getItem('sura-adm-pin')||''}catch(e){}if(ep){$('pin').value=ep;enter(ep,true)}}
 }
