@@ -101,7 +101,8 @@ select{border:1.5px solid var(--line);border-radius:10px;padding:5px 6px;backgro
 .sws button{width:34px;height:34px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
 .sws input[type=color]{width:38px;height:38px;border:0;background:none;padding:0}
 input[type=range]{width:100%;accent-color:var(--ink)}
-.ordw iframe{display:block;width:100%;border:0;background:#f7efe4}
+.ordw{position:fixed;left:0;right:0;bottom:0;top:var(--hh,120px);z-index:1}
+.ordw iframe{display:block;width:100%;height:100%;border:0;background:#f7efe4}
 .staff [data-tab=items],.staff [data-tab=offers],.staff [data-tab=season],.staff #qrl{display:none!important}
 .reset{border:0;background:none;color:#c0392b;font-weight:600;margin:10px auto;display:block}
 @media(max-width:520px){.code{grid-template-columns:1fr 62px 34px;}.code .d{grid-column:1/3}.code .sw{grid-column:3;grid-row:2}}
@@ -201,7 +202,7 @@ async function start(){
 }
 // التبويبات
 function showOrders(){const o=$('orders');if(!o.firstChild){const f=document.createElement('iframe');f.src='cashier.html?embed=1';f.title='الطلبات';f.allow='autoplay; screen-wake-lock';o.append(f)}fitOrders()}
-function fitOrders(){const f=$('orders').querySelector('iframe');if(f)f.style.height=(innerHeight-document.querySelector('header').offsetHeight)+'px'}
+function fitOrders(){document.documentElement.style.setProperty('--hh',document.querySelector('header').offsetHeight+'px')}
 addEventListener('resize',fitOrders);
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));const t=b.dataset.tab;$('orders').hidden=t!=='orders';document.querySelector('main').hidden=t==='orders';['items','offers','season'].forEach(id=>$(id).hidden=id!==t);if(t==='orders')fitOrders();scrollTo(0,0)};
 document.querySelector('main').hidden=true;
