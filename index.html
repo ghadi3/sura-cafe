@@ -98,6 +98,18 @@ button:active{transform:scale(.92)}
 .cue{margin-top:26px;font-size:12px;color:var(--mut);animation:bob 2s infinite}
 @keyframes bob{50%{transform:translateY(6px)}}
 @media(min-width:900px){.scene .bigw{top:8vh}}
+:root[data-mode=dark] .shot img{-webkit-mask-image:none;mask-image:none;border-radius:999px 999px 30px 30px;box-shadow:0 30px 60px #0008,0 0 0 1px #ffffff14;filter:none}
+:root[data-mode=dark] .shot{width:min(68vw,380px)}
+:root[data-mode=dark] .hero .shot{margin-top:2vh}:root[data-mode=dark] .hero p{margin-top:3vh}:root[data-mode=dark] .feat{margin-top:3vh}
+@media (prefers-color-scheme:dark){:root:not([data-mode=light]) .hero .shot{margin-top:2vh}:root:not([data-mode=light]) .hero p{margin-top:3vh}:root:not([data-mode=light]) .feat{margin-top:3vh}}
+:root[data-mode=dark] .pic img{-webkit-mask-image:none;mask-image:none}
+:root[data-mode=dark] .pic{filter:none}
+@media (prefers-color-scheme:dark){
+:root:not([data-mode=light]) .shot img{-webkit-mask-image:none;mask-image:none;border-radius:999px 999px 30px 30px;box-shadow:0 30px 60px #0008,0 0 0 1px #ffffff14;filter:none}
+:root:not([data-mode=light]) .shot{width:min(68vw,380px)}
+:root:not([data-mode=light]) .pic img{-webkit-mask-image:none;mask-image:none}
+:root:not([data-mode=light]) .pic{filter:none}}
+
 </style>
 <header class="hero lux band"><div class="wrap">
 <h1 class="bigw" data-t="hw" data-sp="0">على مهل</h1>
