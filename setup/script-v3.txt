@@ -1,7 +1,8 @@
-// نظام سُرى - الإصدار 3
+// نظام سُرى - الإصدار 3.1
 // الطلبات + لوحة سُرى (الإعدادات والصور) + رمز المالك ورمز الكاشير
 
-var SHEET_ID = "1843HWFltn37MNQfUJfLuLvrBObqJnqFvUxkoNHwBcx8";
+// السكربت يعرف شيته لحاله (الشيت اللي فتحته منه). ما يحتاج تعدّل شي هنا عند نسخه لعميل.
+var SHEET_ID = "";   // اتركه فاضي
 
 // ===== غيّر هذين الرمزين قبل النشر =====
 var OWNER_PIN = "";   // رمزك أنت (المالك): يفتح كل شي. مثال: "4826"
@@ -10,7 +11,7 @@ var STAFF_PIN = "";   // رمز الكاشير: يفتح الطلبات بس. م
 
 var ST = ["ينتظر التأكيد", "جديد", "قيد التحضير", "جاهز", "مع المندوب", "تم التسليم", "ملغي"];
 
-function ss() { return SpreadsheetApp.openById(SHEET_ID); }
+function ss() { return SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActiveSpreadsheet(); }
 function sh() { return ss().getSheets()[0]; }
 function cfgSheet() { return ss().getSheetByName("إعدادات اللوحة") || ss().insertSheet("إعدادات اللوحة"); }
 function out(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
