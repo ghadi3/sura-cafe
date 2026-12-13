@@ -1,0 +1,136 @@
+// نظام سُرى - الإصدار 3
+// الطلبات + لوحة سُرى (الإعدادات والصور) + رمز المالك ورمز الكاشير
+
+var SHEET_ID = "1843HWFltn37MNQfUJfLuLvrBObqJnqFvUxkoNHwBcx8";
+
+// ===== غيّر هذين الرمزين قبل النشر =====
+var OWNER_PIN = "";   // رمزك أنت (المالك): يفتح كل شي. مثال: "4826"
+var STAFF_PIN = "";   // رمز الكاشير: يفتح الطلبات بس. مثال: "7310"
+// لا تستخدم 1234 ولا 5678، هذي رموز التجربة للزوار
+
+var ST = ["ينتظر التأكيد", "جديد", "قيد التحضير", "جاهز", "مع المندوب", "تم التسليم", "ملغي"];
+
+function ss() { return SpreadsheetApp.openById(SHEET_ID); }
+function sh() { return ss().getSheets()[0]; }
+function cfgSheet() { return ss().getSheetByName("إعدادات اللوحة") || ss().insertSheet("إعدادات اللوحة"); }
+function out(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+function clean(v) { var s = String(v == null ? "" : v).slice(0, 2000); if (/^[=+\-@]/.test(s)) s = "'" + s; return s; }
+
+// يرجّع "owner" أو "staff" أو null
+function role(pin) {
+  pin = String(pin || "");
+  if (!pin || pin === "1234" || pin === "5678") return null;
+  if (OWNER_PIN && pin === OWNER_PIN) return "owner";
+  if (STAFF_PIN && pin === STAFF_PIN) return "staff";
+  return null;
+}
+
+function doPost(e) {
+  var lock = LockService.getScriptLock(); lock.waitLock(15000);
+  try {
+    var d = JSON.parse(e.postData.contents);
+
+    // حفظ إعدادات اللوحة (للمالك فقط)
+    if (d.action === "setcfg") {
+      if (role(d.pin) !== "owner") return out({ ok: false, err: "pin" });
+      var j = JSON.stringify(d.cfg || {});
+      if (j.length > 45000) return out({ ok: false, err: "big" });
+      cfgSheet().getRange("A1").setValue(j);
+      cfgSheet().getRange("A2").setValue(new Date());
+      return out({ ok: true });
+    }
+
+    // رفع صورة صنف جديد إلى درايف (للمالك فقط)
+    if (d.action === "img") {
+      if (role(d.pin) !== "owner") return out({ ok: false, err: "pin" });
+      var b64 = String(d.data || "").split(",")[1];
+      if (!b64 || b64.length > 2000000) return out({ ok: false, err: "img" });
+      var it = DriveApp.getFoldersByName("صور أصناف سُرى");
+      var folder = it.hasNext() ? it.next() : DriveApp.createFolder("صور أصناف سُرى");
+      var file = folder.createFile(Utilities.newBlob(Utilities.base64Decode(b64), "image/jpeg", "item-" + Date.now() + ".jpg"));
+      file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+      return out({ ok: true, url: "https://drive.google.com/thumbnail?id=" + file.getId() + "&sz=w900" });
+    }
+
+    // طلب جديد من الموقع
+    var st = String(d.type || "") === "على الطاولة" ? ST[0] : ST[1];
+    sh().appendRow([clean(d.no), new Date(), clean(d.name), "'" + clean(d.phone), clean(d.items), clean(d.type),
+      clean(d.place), clean(d.when), clean(d.pay), Number(d.total) || 0, st]);
+    return out({ ok: true });
+  } catch (err) {
+    return out({ ok: false, err: String(err) });
+  } finally { lock.releaseLock(); }
+}
+
+function find(no) {
+  var s = sh(), n = s.getLastRow(); if (n < 2) return null;
+  var v = s.getRange(1, 1, n, 11).getValues();
+  for (var i = v.length - 1; i >= 1; i--) if (String(v[i][0]) === String(no)) return { i: i, v: v[i] };
+  return null;
+}
+
+function doGet(e) {
+  var p = (e && e.parameter) || {}, a = p.action || "";
+  if (!a) return ContentService.createTextOutput("نظام سُرى شغال ✓ v3");
+
+  // إعدادات اللوحة للموقع (عامة: ما فيها بيانات زباين)
+  if (a === "cfg") {
+    var c = String(cfgSheet().getRange("A1").getValue() || "{}");
+    var cfg = {}; try { cfg = JSON.parse(c); } catch (x) {}
+    return out({ ok: true, cfg: cfg });
+  }
+
+  // العميل يتابع حالة طلبه (برقم الطلب وآخر 4 أرقام من جواله)
+  if (a === "track") {
+    var r = find(p.no);
+    if (!r || String(r.v[3]).replace(/\D/g, "").slice(-4) !== String(p.ph || "")) return out({ ok: false });
+    return out({ ok: true, st: r.v[10] });
+  }
+
+  // شاشة العرض: أرقام الطلبات فقط بدون بيانات العملاء
+  if (a === "board") {
+    var s = sh(), n = s.getLastRow(), b = [];
+    if (n > 1) {
+      var v = s.getRange(Math.max(2, n - 60), 1, Math.min(61, n - 1), 11).getValues();
+      for (var k = 0; k < v.length; k++) if (v[k][10] === "قيد التحضير" || v[k][10] === "جاهز" || v[k][10] === "جديد") b.push({ no: v[k][0], st: v[k][10] });
+    }
+    return out({ ok: true, rows: b });
+  }
+
+  // من هنا وتحت: للمالك والكاشير فقط
+  var rl = role(p.pin);
+  if (!rl) return out({ ok: false, err: "pin" });
+
+  if (a === "role") return out({ ok: true, role: rl });
+
+  if (a === "list") {
+    var s2 = sh(), n2 = s2.getLastRow(), rows = [];
+    if (n2 > 1) {
+      var v2 = s2.getRange(Math.max(2, n2 - 80), 1, Math.min(81, n2 - 1), 11).getValues();
+      for (var i = 0; i < v2.length; i++) {
+        var x = v2[i];
+        rows.push({ no: x[0], t: x[1] instanceof Date ? x[1].getTime() : x[1], name: x[2], phone: String(x[3]).replace(/'/g, ""),
+          items: x[4], type: x[5], place: x[6], when: x[7], pay: x[8], total: x[9], st: x[10] });
+      }
+    }
+    return out({ ok: true, v: 3, role: rl, rows: rows });
+  }
+
+  if (a === "set") {
+    if (ST.indexOf(p.st) < 0) return out({ ok: false });
+    var lock = LockService.getScriptLock(); lock.waitLock(10000);
+    try {
+      var r2 = find(p.no); if (!r2) return out({ ok: false });
+      sh().getRange(r2.i + 1, 11).setValue(p.st);
+      return out({ ok: true });
+    } finally { lock.releaseLock(); }
+  }
+
+  return out({ ok: false });
+}
+
+// شغّل هذي الدالة مرة وحدة من المحرر عشان توافق على صلاحيات درايف (لصور الأصناف)
+function authorizeOnce() {
+  DriveApp.getRootFolder();
+  cfgSheet();
+}
