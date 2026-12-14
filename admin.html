@@ -199,7 +199,8 @@ async function enter(){const p=$('pin').value.trim();if(!p)return;
   $('err').textContent='الرمز غير صحيح';$('pin').value=''}
 $('enter').onclick=enter;$('pin').onkeydown=e=>{if(e.key==='Enter')enter()};
 if(sessionStorage.getItem('sura-adm-in'))start();
-$('out').onclick=()=>{['sura-adm-in','sura-adm-pin','sura-adm-demo'].forEach(k=>sessionStorage.removeItem(k));location.reload()};
+// الخروج يمسح تعديلات التجربة، والموقع يرجع زي ما هو عند الكل
+$('out').onclick=()=>{['sura-adm-in','sura-adm-pin','sura-adm-demo'].forEach(k=>sessionStorage.removeItem(k));try{localStorage.removeItem('sura-admin');localStorage.removeItem('sura-admin-demo')}catch(e){}location.reload()};
 
 async function start(){
   $('login').hidden=true;$('app').hidden=false;ROLE=sessionStorage.getItem('sura-adm-in')==='staff'?'staff':'owner';document.body.classList.toggle('staff',ROLE==='staff');
