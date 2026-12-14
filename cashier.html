@@ -121,7 +121,7 @@ header h1{font-size:20px;margin:0;display:flex;align-items:center;gap:8px}
 <script>
 {
 const ORDER_URL='https://script.google.com/macros/s/AKfycbyOY4X0WPw_jp_a7Vjkqm9awXRnQpEfAxjTJIkdqD3T_6ihhSZJkKIrLvW88Jzegbqe/exec';
-const DEMO_PIN='1234';
+const DEMO_PIN='\u0000'; // ما فيه رمز تجربة ثابت: رمز التجربة من السكربت
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ST=['ينتظر التأكيد','جديد','قيد التحضير','جاهز','مع المندوب','تم التسليم','ملغي'];
@@ -196,13 +196,13 @@ setInterval(()=>{if(!$('app').hidden)draw()},60000);
 async function enter(p,auto){$('perr').textContent='';pin=p;
 if(!auto){actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume();beep(1)}
 let j;try{j=await api({action:'list',pin})}catch(e){j={notjson:true}}
-if(j.ok){try{localStorage.setItem('sura-pin',pin)}catch(e){}if(j.role==='demo'){$('demoNote').textContent='وضع التجربة (1234): هذي طلبات حقيقية من الموقع، حرّكها وشوف كيف تتغير عند الزبون. الجوالات والعناوين مخفية.';$('demoNote').hidden=false}$('gate').hidden=true;$('app').hidden=false;wake();rows=j.rows.filter(r=>r.no);check();poll=setInterval(load,7000);return}
+if(j.ok){try{localStorage.setItem('sura-pin',pin)}catch(e){}if(j.role==='demo'){$('demoNote').textContent='وضع التجربة: هذي طلبات حقيقية من الموقع، حرّكها وشوف كيف تتغير عند الزبون. الجوالات والعناوين مخفية.';$('demoNote').hidden=false}$('gate').hidden=true;$('app').hidden=false;wake();rows=j.rows.filter(r=>r.no);check();poll=setInterval(load,7000);return}
 if(j.err==='pin'&&pin!==DEMO_PIN){$('perr').textContent='الرمز غلط';$('pin').select();return}
 if(pin!==DEMO_PIN){$('perr').textContent=j.notjson?'ما قدرنا نتصل بالنظام، تأكد من النت وجرّب':'الرمز غلط';return}
 $('gate').hidden=true;$('app').hidden=false;wake();demoStart()}
 $('pinForm').onsubmit=e=>{e.preventDefault();const p=$('pin').value.trim();if(!p){$('perr').textContent='اكتب الرمز';return}enter(p)};
 let saved='';try{saved=localStorage.getItem('sura-pin')||''}catch(e){}
-// 1234 يفتح دائمًا الوضع التجريبي للزوار، فلا تستخدمه رمزًا حقيقيًا
+// رمز التجربة يتحدد في السكربت (DEMO_PIN)
 $('phint').textContent='بعد الدخول بيرن الجهاز مع كل طلب جديد، خلّ الشاشة مفتوحة.';
 if(saved){$('pin').value=saved}
 // داخل لوحة سُرى: شريط اللوحة فوق، ويدخل تلقائيًا برمز اللوحة

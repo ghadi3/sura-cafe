@@ -116,7 +116,7 @@ input[type=range]{width:100%;accent-color:var(--ink)}
     <input class="pin" id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="••••">
     <button class="btn" id="enter">دخول</button>
     <div class="err" id="err"></div>
-    <div class="hint">رموز التجربة: 1234 للمالك · 5678 للكاشير<br>تشوف الطلبات الحقيقية وتحركها، وتعديلات الأسعار والعروض تبان على جهازك بس</div>
+    <div class="hint">تبي تجرّب لوحة صاحب الكافيه؟ <a href="https://wa.me/966507409049?text=%F0%9F%93%8C%20%D8%B1%D9%83%D9%86%20%C2%B7%20%D8%B7%D9%84%D8%A8%20%D8%AA%D8%AC%D8%B1%D8%A8%D8%A9%20%D9%84%D9%88%D8%AD%D8%A9%20%D8%B3%D9%8F%D8%B1%D9%89%0A%D8%A3%D8%A8%D9%8A%20%D8%A3%D8%AC%D8%B1%D8%A8%20%D9%84%D9%88%D8%AD%D8%A9%20%D8%B5%D8%A7%D8%AD%D8%A8%20%D8%A7%D9%84%D9%83%D8%A7%D9%81%D9%8A%D9%87" target="_blank" rel="noopener">كلّمنا واتساب</a> ونعطيك رمز تجربة</div>
   </div>
 </section>
 
@@ -189,11 +189,12 @@ function save(msg='انحفظ ✓'){const j=JSON.stringify(A);
   pt=setTimeout(async()=>{try{const r=await fetch(API,{method:'POST',body:JSON.stringify({action:'setcfg',pin:sessionStorage.getItem('sura-adm-pin'),cfg:A})});const o=await r.json();if(!o.ok)throw o}catch(e){toast(e&&e.err==='big'?'الإعدادات كبيرة، احذف صنف أو صورة':'ما انحفظ في النظام، تأكد من النت وجرّب مرة ثانية',true)}},700)}
 
 // الدخول
-const ROLES={'1234':'owner','5678':'staff'};let ROLE='owner';
-async function enter(){const p=$('pin').value.trim(),r=ROLES[p];if(!p)return;
-  if(r){sessionStorage.setItem('sura-adm-in',r);sessionStorage.setItem('sura-adm-pin','1234');sessionStorage.setItem('sura-adm-demo','1');try{localStorage.setItem('sura-admin-demo','1')}catch(e){}start();return}
+let ROLE='owner';
+async function enter(){const p=$('pin').value.trim();if(!p)return;
   $('err').textContent='جاري التحقق…';
   try{const j=await(await fetch(API+'?action=role&pin='+encodeURIComponent(p),{cache:'no-store'})).json();
+    // رمز التجربة: يشوف الطلبات الحقيقية ويحركها، وتعديلاته على جهازه بس
+    if(j.ok&&j.role==='demo'){sessionStorage.setItem('sura-adm-in','owner');sessionStorage.setItem('sura-adm-pin',p);sessionStorage.setItem('sura-adm-demo','1');try{localStorage.setItem('sura-admin-demo','1')}catch(e){}$('err').textContent='';start();return}
     if(j.ok&&(j.role==='owner'||j.role==='staff')){sessionStorage.setItem('sura-adm-in',j.role);sessionStorage.setItem('sura-adm-pin',p);sessionStorage.removeItem('sura-adm-demo');try{localStorage.removeItem('sura-admin-demo')}catch(e){}$('err').textContent='';start();return}}catch(e){}
   $('err').textContent='الرمز غير صحيح';$('pin').value=''}
 $('enter').onclick=enter;$('pin').onkeydown=e=>{if(e.key==='Enter')enter()};
