@@ -53,7 +53,7 @@ function draw(rows){const prep=rows.filter(r=>r.st!=='جاهز'),ready=rows.filt
 $('prep').innerHTML=prep.length?prep.map(r=>`<span class="n">${esc(r.no)}</span>`).join(''):'<span class="empty">—</span>';
 $('ready').innerHTML=ready.length?ready.map(r=>{const isNew=!seen.has(r.no);if(isNew){seen.add(r.no);if(!first)nw++}return `<span class="n${isNew&&!first?' new':''}">${esc(r.no)}</span>`}).join(''):'<span class="empty">—</span>';
 first=false;if(nw)chime()}
-async function load(){if(demo)return demoTick();try{const r=await fetch(ORDER_URL+'?action=board',{cache:'no-store'});const j=JSON.parse(await r.text());if(j.ok){$('mode').textContent='';draw(j.rows)}}catch(e){demo=true;$('mode').textContent='وضع تجريبي';demoTick()}}
+async function load(){try{const r=await fetch(ORDER_URL+'?action=board',{cache:'no-store'});const j=JSON.parse(await r.text());if(j.ok){$('mode').textContent='';draw(j.rows)}}catch(e){$('mode').textContent='جاري الاتصال…'}}
 function demoTick(){if(!dr.length)dr=[{no:'S-4821',st:'جاهز'},{no:'S-3307',st:'قيد التحضير'},{no:'S-5190',st:'قيد التحضير'}];
 const p=dr.find(r=>r.st==='قيد التحضير');if(p&&Math.random()<.5)p.st='جاهز';if(Math.random()<.5)dr.push({no:'S-'+(1000+Math.floor(Math.random()*9000)),st:'قيد التحضير'});
 while(dr.filter(r=>r.st==='جاهز').length>6)dr.splice(dr.findIndex(r=>r.st==='جاهز'),1);draw(dr)}

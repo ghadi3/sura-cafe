@@ -669,10 +669,10 @@ $('tr0').querySelector('span').textContent=w(...(label||(j===0&&ord.cash?T.s0p:o
 const SMAP={'ينتظر التأكيد':0,'جديد':0,'قيد التحضير':1,'جاهز':2,'مع المندوب':2,'تم التسليم':3};
 function liveSt(st){if(st==='ملغي'){clearInterval(trackT);const li=$('tr0');li.classList.add('on','cx');li.querySelector('span').textContent=w(...T.cx);$('pagerCard').hidden=true;return}
 let j=SMAP[st];if(j==null)return;if(ord.del){if(st==='جاهز')j=1}else j=Math.min(j,2);showStep(j,st==='ينتظر التأكيد'?(ord.cash?T.s0p:T.s0):null)}
-function startTrack(){let live=false;clearInterval(trackT);if(!ORDER_URL)return;
-const q=async()=>{try{const r=await fetch(ORDER_URL+'?'+new URLSearchParams({action:'track',no:ord.no,ph:ord.ph}),{cache:'no-store'});const j=JSON.parse(await r.text());
-if(!live){live=true;tk.forEach(clearTimeout);tk=[];$('demoP').hidden=true;lastIdx=-1;showStep(0,ord.cash?T.s0p:ord.tbl?T.s0:null)}if(j.ok)liveSt(j.st)}catch(e){if(!live)clearInterval(trackT)}};
-setTimeout(q,2500);trackT=setInterval(q,6000)}
+// الحالة تتحرك من الكاشير بس: نسأل النظام كل 5 ثواني، ولو النت فصل نكمل نحاول
+function startTrack(){clearInterval(trackT);if(!ORDER_URL)return;
+const q=async()=>{if(!ord)return;try{const r=await fetch(ORDER_URL+'?'+new URLSearchParams({action:'track',no:ord.no,ph:ord.ph}),{cache:'no-store'});const j=JSON.parse(await r.text());if(j.ok)liveSt(j.st)}catch(e){}};
+setTimeout(q,2500);trackT=setInterval(q,5000)}
 function wa(){const u=(tag,t)=>`https://wa.me/${WA}?text=${encodeURIComponent(`📌 ${tag}\n${t}`)}`;$('wa1').href=u('سُرى · استفسار',w(...T.m1));$('wa2').href=u('سُرى · اقتراح',w(...T.m2));$('wa3').href=u('سُرى · شكوى',w(...T.m3));$('help').href=u('سُرى · مساعدة في طلب',`${w(...T.m4)} #${lastNo}`)}
 $('step2').onsubmit=e=>{e.preventDefault();$('err').textContent='';for(const id of ['fname','fphone','fdist','fbldg','ftable'])$(id).classList.remove('bad');
 const nm=$('fname').value.trim(),ph=$('fphone').value.replace(/[\s-]/g,'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
@@ -689,7 +689,7 @@ rows.push([w(...T.pay),w(...PYL()[ck.py])],[w(...T.eta),`${eta} ${w(...T.min)}`]
 const R=$('rcpt');R.textContent='';for(const [a,b] of rows){const d=document.createElement('div');const x=document.createElement('span');x.textContent=a;const y=document.createElement('b');y.textContent=b;d.append(x,y);R.append(d)}
 const st=ck.ot===2?[T.s1,T.s2,T.s4,T.s5]:[T.s1,T.s2,T.s3];$('track').innerHTML=st.map((s,j)=>`<li id="tr${j}"><i>${j+1}</i><span>${w(...s)}</span></li>`).join('');
 ord={no,ph:ph.slice(-4),del:ck.ot===2,tbl:ck.ot===1,pager:ck.ot!==2,steps:st,cash:ck.ot===1&&PYL()===PYT&&ck.py===1};$('payBox').hidden=!ord.cash;$('payNo').textContent='#'+no;$('payAmt').textContent=`${tot} ${cur$()}`;lastIdx=-1;stopRing();$('pagerCard').hidden=!ord.pager;$('demoP').hidden=false;if(ord.pager)wake();
-step(3);tk.forEach(clearTimeout);tk=[];st.forEach((_,j)=>tk.push(setTimeout(()=>showStep(j),[300,3500,8000,13000][j])));startTrack();
+step(3);tk.forEach(clearTimeout);tk=[];if(ORDER_URL){$('demoP').hidden=true;showStep(0,ord.cash?T.s0p:ord.tbl?T.s0:null)}else st.forEach((_,j)=>tk.push(setTimeout(()=>showStep(j),[300,3500,8000,13000][j])));startTrack();
 if(ORDER_URL){const items=lines.map(l=>{const s=summary(l,0);return `${menu[l.i].n[0]} × ${l.q}${s?` (${s})`:''}`}).join(' | ')+(DISC?` | خصم ${CODE} ${DISC}%`:'');
 fetch(ORDER_URL,{method:'POST',mode:'no-cors',body:JSON.stringify({no,name:nm,phone:ph,items,type:OT[ck.ot][0]+(ck.ot===2?' - '+DS[ck.ds][0]:''),place:ck.ot===2?[addr0(),'التسليم: '+HO[ck.ho][0],$('fdrv').value.trim()&&'للمندوب: '+$('fdrv').value.trim(),dc.d!=null&&dc.d.toFixed(1)+' كم','رسوم التوصيل: '+fee,dest&&`https://maps.google.com/?q=${dest[0]},${dest[1]}`].filter(Boolean).join(' | '):ck.ot===1?'طاولة '+$('ftable').value.trim():'',when:WH[ck.wh][0],pay:PYL()[ck.py][0],total:tot})}).catch(()=>{})}
 lines=[];menu.forEach((_,i)=>sync(i));render()};

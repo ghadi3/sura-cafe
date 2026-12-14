@@ -111,7 +111,7 @@ header h1{font-size:20px;margin:0;display:flex;align-items:center;gap:8px}
 <a class="hb" href="qr.html" target="_blank">🔳 باركود الطاولات</a>
 <button class="hb" id="out">خروج</button>
 </header>
-<div class="demo" id="demoNote" hidden>وضع تجريبي: الطلبات هنا وهمية عشان تجرب الشاشة. يشتغل الحقيقي بعد تحديث سكربت قوقل.</div>
+<div class="demo" id="demoNote" hidden>وضع تجريبي (1234): ما فيه طلبات هنا. عشان تشوف الطلبات الحقيقية وتحركها، اطلع وادخل برمز المالك أو الكاشير.</div>
 <div class="stats" id="stats"></div>
 <div class="cols" id="cols"></div>
 </div>
@@ -143,10 +143,10 @@ function fake(st,type,place,ago){const it=DI[dn%DI.length],n=DN[dn%DN.length];dn
 return {no:'S-'+(2000+Math.floor(Math.random()*7000)),t:Date.now()-ago*60000,name:n,phone:'05'+String(Math.floor(1e7+Math.random()*9e7)),items:it.join(' | '),type,place,when:'بأسرع وقت',pay:/طاولة/.test(type)?(dn%2?'Apple Pay':'عند الكاشير (كاش أو شبكة)'):['مدى عند الاستلام','كاش عند الاستلام','Apple Pay'][dn%3],total:30+dn*7%40,st}}
 const DADDR='حي المنسك، شارع الأمير سلطان، مبنى 12 | التسليم: اتركه عند الباب | للمندوب: الباب البني | 4.2 كم | رسوم التوصيل: 9 | https://maps.google.com/?q=18.2164,42.5053';
 function demoStart(){demo=true;$('demoNote').hidden=false;
-rows=[fake('جديد','توصيل - توصيل عادي',DADDR,3),fake('ينتظر التأكيد','على الطاولة','طاولة 5',1),fake('قيد التحضير','استلام من الكافيه','',6),fake('جاهز','على الطاولة','طاولة 2',9)];
+rows=[];
 const TEL=(new URLSearchParams(location.search).get('tel')||'').replace(/\D/g,'');if(/^05\d{8}$/.test(TEL))for(const r of rows){r.phone=TEL;r.name='غادي'}
 rows.forEach(r=>seen.add(r.no));first=false;draw();
-poll=setInterval(()=>{const ty=Math.random();const r=ty<.4?fake('ينتظر التأكيد','على الطاولة','طاولة '+(1+Math.floor(Math.random()*12)),0):ty<.7?fake('جديد','توصيل - توصيل سريع',DADDR,0):fake('جديد','استلام من الكافيه','',0);rows.push(r);check()},25000)}
+}
 
 /* ---------- الحقيقي ---------- */
 async function load(){try{const j=await api({action:'list',pin});if(!j.ok){$('dot').classList.add('off');if(j.err==='pin')logout('الرمز تغيّر، ادخل من جديد');return}
@@ -198,7 +198,7 @@ if(!auto){actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx
 let j;try{j=await api({action:'list',pin})}catch(e){j={notjson:true}}
 if(j.ok){try{localStorage.setItem('sura-pin',pin)}catch(e){}$('gate').hidden=true;$('app').hidden=false;wake();rows=j.rows.filter(r=>r.no);check();poll=setInterval(load,7000);return}
 if(j.err==='pin'&&pin!==DEMO_PIN){$('perr').textContent='الرمز غلط';$('pin').select();return}
-if(pin!==DEMO_PIN){$('perr').textContent='الرمز غلط';$('phint').textContent='للتجربة اكتب 1234';return}
+if(pin!==DEMO_PIN){$('perr').textContent=j.notjson?'ما قدرنا نتصل بالنظام، تأكد من النت وجرّب':'الرمز غلط';return}
 $('gate').hidden=true;$('app').hidden=false;wake();demoStart()}
 $('pinForm').onsubmit=e=>{e.preventDefault();const p=$('pin').value.trim();if(!p){$('perr').textContent='اكتب الرمز';return}enter(p)};
 let saved='';try{saved=localStorage.getItem('sura-pin')||''}catch(e){}
