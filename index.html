@@ -444,6 +444,33 @@ textarea.note{width:100%;min-height:70px;border:1.5px solid var(--line);border-r
 </div>
 
 <div class="ring" id="ring" hidden role="alertdialog" aria-labelledby="rh"><div class="rbox"><div class="bell">🔔</div><h2 id="rh" data-t="rg1">طلبك جاهز!</h2><p><span class="rn" id="ringNo"></span></p><p data-t="rg2">تفضّل استلمه من الكاونتر</p><button id="ringOk" data-t="rg3">استلمته 👍</button></div></div>
+<div class="apay" id="apay" hidden role="dialog" aria-modal="true" aria-labelledby="apT"><div class="apbox">
+<div class="aphd"><b id="apT">Apple&nbsp;Pay</b><span class="aptag" data-t="ap_t">دفع تجريبي</span><button class="apx" id="apX" aria-label="إغلاق">✕</button></div>
+<div class="aprow"><span data-t="ap_m">المتجر</span><b data-t="brand2">كافيه سُرى</b></div>
+<div class="aprow"><span data-t="ap_c">البطاقة</span><b dir="ltr">•••• 0000 <small data-t="ap_cc">(تجريبية)</small></b></div>
+<div class="aprow tot"><span data-t="ap_a">المبلغ</span><b id="apAmt"></b></div>
+<button class="apgo" id="apGo"><span class="apl" data-t="ap_go">ادفع الحين</span><span class="aps" aria-hidden="true"></span><span class="apok" aria-hidden="true">✓</span></button>
+<p class="apn" data-t="ap_n">محاكاة للتجربة بس: ما ينسحب أي مبلغ. في المحل الحقيقي يشتغل Apple Pay عن طريق بوابة دفع باسم المحل.</p>
+</div></div>
+<style>
+.apay{position:fixed;inset:0;background:#0009;display:flex;align-items:flex-end;justify-content:center;z-index:30}
+.apay[hidden]{display:none}
+.apbox{background:#fff;color:#111;width:min(480px,100%);border-radius:22px 22px 0 0;padding:18px 20px 24px;animation:apup .28s ease;font-family:-apple-system,system-ui,sans-serif}
+@keyframes apup{from{transform:translateY(100%)}}
+.aphd{display:flex;align-items:center;gap:10px;margin-bottom:10px}.aphd b{font-size:22px;letter-spacing:-.3px}
+.aptag{background:#fff3cd;color:#7a5b00;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600}
+.apx{margin-inline-start:auto;border:0;background:#eee;border-radius:50%;width:34px;height:34px;font-size:15px;cursor:pointer}
+.aprow{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #eee;font-size:15px}.aprow span{color:#777}
+.aprow.tot b{font-size:20px}
+.apgo{position:relative;width:100%;margin-top:16px;min-height:54px;border:0;border-radius:14px;background:#000;color:#fff;font-size:17px;font-weight:600;cursor:pointer}
+.aps,.apok{position:absolute;inset:0;margin:auto;display:none}
+.aps{width:26px;height:26px;border:3px solid #fff4;border-top-color:#fff;border-radius:50%;animation:apsp .7s linear infinite}
+@keyframes apsp{to{transform:rotate(360deg)}}
+.apok{width:34px;height:34px;line-height:34px;border-radius:50%;background:#34c759;font-size:20px;animation:appop .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes appop{from{transform:scale(.3)}}
+.apay.busy .apl{visibility:hidden}.apay.busy .aps{display:block}.apay.done .aps{display:none}.apay.done .apok{display:block}
+.apn{font-size:12px;color:#888;margin:12px 0 0;text-align:center;line-height:1.6}
+</style>
 <script>
 {
 const WA='966507409049';
@@ -452,7 +479,7 @@ const ORDER_URL='https://script.google.com/macros/s/AKfycbyOY4X0WPw_jp_a7Vjkqm9a
 let L=0;try{L=localStorage.getItem('sura-lang')==='en'?1:0}catch(e){}
 const w=(a,e)=>L?e:a;
 const T={
-priv:['سياسة الخصوصية','Privacy policy'],tryadm:['🔑 تبي تجرّب لوحة صاحب الكافيه؟ كلّمنا','🔑 Want to try the owner panel? Message us'],
+priv:['سياسة الخصوصية','Privacy policy'],ap_t:['دفع تجريبي','Demo payment'],ap_m:['المتجر','Merchant'],brand2:['كافيه سُرى','Sura Café'],ap_c:['البطاقة','Card'],ap_cc:['(تجريبية)','(demo)'],ap_a:['المبلغ','Amount'],ap_go:['ادفع الحين','Pay now'],ap_n:['محاكاة للتجربة بس: ما ينسحب أي مبلغ. في المحل الحقيقي يشتغل Apple Pay عن طريق بوابة دفع باسم المحل.','Simulation only: nothing is charged. In a real café Apple Pay runs through the café\'s payment gateway.'],tryadm:['🔑 تبي تجرّب لوحة صاحب الكافيه؟ كلّمنا','🔑 Want to try the owner panel? Message us'],
 lbl:['قهوة مختصة · حلا بيتي','Specialty coffee · Homemade sweets'],cstory:['حكايتنا','Our story'],s_l:['حكايتنا','Our story'],
 s_h:['من حبّة البن إلى فنجانك','From the bean to your cup'],
 s_p1:['بدأت سُرى من مجلس صغير وفكرة بسيطة: قهوة تُحضَّر بهدوء، مثل ما كانت تُحضَّر في بيوتنا. نختار البن من مزارع نعرفها، ونحمّصه على دفعات صغيرة كل أسبوع.','Sura began in a small majlis with a simple idea: coffee made slowly, the way it was made at home. We source beans from farms we know and roast them in small batches every week.'],
@@ -657,7 +684,13 @@ $('back').onclick=()=>step(1);
 function bad(id,msg){const el=$(id);el.classList.remove('bad');void el.offsetWidth;el.classList.add('bad');el.focus();$('err').textContent=msg;return false}
 let tk=[],lastNo='';
 const TBL=(new URLSearchParams(location.search).get('table')||'').replace(/\D/g,'').slice(0,3);
-let actx,wl,ringT,trackT,ord=null,lastIdx=-1;
+let actx,wl,ringT,trackT,ord=null,lastIdx=-1,payOk=false;
+function apay(tot){const A=$('apay');$('apAmt').textContent=`${tot} ${cur$()}`;A.classList.remove('done','busy');A.hidden=false;$('apGo').focus()}
+$('apX').onclick=()=>{$('apay').hidden=true};
+$('apay').onclick=e=>{if(e.target===$('apay')&&!$('apay').classList.contains('busy'))$('apay').hidden=true};
+$('apGo').onclick=()=>{const A=$('apay');if(A.classList.contains('busy'))return;A.classList.add('busy');
+setTimeout(()=>{A.classList.add('done');navigator.vibrate&&navigator.vibrate(60)},1100);
+setTimeout(()=>{A.hidden=true;payOk=true;$('step2').requestSubmit()},2100)};
 function tone(){if(!actx)return;let t=actx.currentTime;for(const f of [988,1319,988,1319]){const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.6,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.2);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.22);t+=.24}}
 async function wake(){try{wl=await navigator.wakeLock.request('screen')}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ord&&!$('pagerCard').hidden)wake()});
@@ -679,6 +712,8 @@ const nm=$('fname').value.trim(),ph=$('fphone').value.replace(/[\s-]/g,'').repla
 if(!nm)return bad('fname',w(...T.e_name));if(!/^05\d{8}$/.test(ph))return bad('fphone',w(...T.e_phone));
 if(ck.ot===1)ck.wh=0;const dc=dcalc();if(ck.ot===2){if(!dest&&!mapFail){$('map').scrollIntoView({behavior:'smooth',block:'center'});$('err').textContent=w('حدد موقعك على الخريطة','Pick your location on the map');return}
 if(dc.out)return bad('fdist',w('موقعك خارج نطاق التوصيل','Your location is outside our delivery area'));if(!$('fdist').value.trim())return bad('fdist',w('اكتب اسم الحي','Enter your district'));if(!$('fbldg').value.trim())return bad('fbldg',w('اكتب رقم المبنى أو الشقة','Enter the building or apartment number'))}if(ck.ot===1&&!$('ftable').value.trim())return bad('ftable',w(...T.e_table));
+// Apple Pay تجريبي: نفس الخطوة اللي يشوفها الزبون، بدون ما ينسحب أي مبلغ
+if(PYL()[ck.py][0]==='Apple Pay'&&!payOk){const s0=lines.reduce((a,l)=>a+unit(l)*l.q,0);apay(s0-Math.round(s0*DISC/100)+(dc.fee||0));return}payOk=false;
 try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}
 const no='S-'+(10000+Math.floor(Date.now()/1000)%90000);$('ono').textContent='#'+no;lastNo=no;wa();
 let sum=0;const rows=lines.map(l=>{sum+=unit(l)*l.q;return [`${w(...menu[l.i].n)} × ${l.q}`,`${unit(l)*l.q} ${cur$()}`]});
