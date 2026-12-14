@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>احجز طاولتك · كافيه سُرى</title>
+<meta name="description" content="كافيه سُرى: احجز طاولتك أو انضم للطابور، واعرف كم قبلك وكم الانتظار، ويرن جوالك لما تجهز طاولتك.">
+<meta property="og:title" content="احجز طاولتك في سُرى"><meta property="og:image" content="https://ghadi3.github.io/sura-cafe/og.png">
+<meta name="theme-color" content="#f6f1ea"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f1ea,#15100c);--ink:light-dark(#1f1712,#efe6da);--deep:#1f1712;--soft:light-dark(#efe6d8,#211812);--acc:#a8875a;--line:light-dark(#e4d8c6,#33271e);--mut:light-dark(#8c7b6b,#b5a38f);--card:light-dark(#fffdf9,#1d1610);
+--fr:light-dark(#d9c7a8,#5a4630);--bz:light-dark(#cfc6bb,#3a312a);--hd:light-dark(#e8b9a0,#6b3c2a)}
+:root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.7 "IBM Plex Sans Arabic",Tahoma,sans-serif}
+h1,h2,h3{margin:0;line-height:1.15}
+button{font:inherit;cursor:pointer;color:inherit}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+nav .w{max-width:640px;margin:auto;display:flex;align-items:center;gap:10px;padding:10px 18px}
+nav a.b{font-family:Amiri,serif;font-weight:700;font-size:28px;text-decoration:none;margin-inline-end:auto}
+nav .mn{border:1.5px solid var(--line);border-radius:999px;padding:6px 14px;text-decoration:none;font-weight:500;font-size:14px}
+main{max-width:640px;margin:auto;padding:18px 18px 60px}
+.hd{text-align:center;margin:8px 0 18px}.hd h1{font-family:Amiri,serif;font-weight:400;font-size:clamp(34px,9vw,48px)}.hd p{color:var(--mut);margin:6px 0 0}
+.live{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px}
+.live div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 6px;text-align:center;font-size:13px}
+.live b{display:block;font-size:15px;font-weight:600}.live small{color:var(--mut)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:999px;padding:4px;margin-bottom:18px}
+.tabs button{border:0;background:none;border-radius:999px;padding:10px;font-weight:500;min-height:44px}
+.tabs button[aria-pressed=true]{background:var(--deep);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px}
+h4{margin:0 0 10px;font-weight:600;font-size:15px}
+.size{display:flex;align-items:center;justify-content:space-between}
+.step{display:flex;align-items:center;gap:14px}
+.step button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);font-size:22px}
+.step b{font-size:26px;font-weight:600;min-width:28px;text-align:center}
+.zones{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.zn{border:1.5px solid var(--line);background:var(--bg);border-radius:16px;padding:12px;text-align:start;display:flex;flex-direction:column;gap:2px;min-height:96px}
+.zn b{font-weight:600}.zn small{color:var(--mut);font-size:13px}
+.zn .av{font-size:13px;font-weight:600;color:var(--acc);margin-top:auto}
+.zn[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--bg));box-shadow:0 0 0 2px var(--acc) inset}
+.zn:disabled{opacity:.45;cursor:not-allowed}
+.floor{width:100%;height:auto;display:block}
+.floor .room{fill:none;stroke:var(--line);stroke-width:2}
+.floor .out{fill:none;stroke:var(--line);stroke-width:2;stroke-dasharray:6 6}
+.floor .famw{fill:none;stroke:var(--line);stroke-width:1.5}
+.floor .win{stroke:#7fb2d6;stroke-width:5;stroke-linecap:round}
+.floor .ctr{fill:var(--deep)}.floor .lb2{fill:#fff;font-size:11px}
+.floor .lb{fill:var(--mut);font-size:12px}
+.floor .tn{font-size:14px;font-weight:600;fill:var(--ink)}.floor .ts{font-size:10px;fill:var(--ink);opacity:.7}
+.floor .tb{transition:opacity .3s}.floor .tb.dim{opacity:.25}
+.floor .tb.me rect{animation:me 1.2s infinite}.floor .tb.me text{fill:#fff}
+@keyframes me{50%{opacity:.55}}
+.legend{display:flex;gap:14px;justify-content:center;font-size:13px;color:var(--mut);margin-top:8px;flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-1px;margin-inline-end:5px}
+.days{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.days button{flex:none;border:1.5px solid var(--line);background:var(--bg);border-radius:14px;padding:6px 12px;min-width:66px;text-align:center;line-height:1.3}
+.days button small{display:block;color:var(--mut);font-size:12px}
+.days button[aria-pressed=true],.times button[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
+.days button[aria-pressed=true] small{color:#fffb}
+.times{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin-top:12px}
+.times button{border:1.5px solid var(--line);background:var(--bg);border-radius:12px;min-height:44px}
+.times button:disabled{opacity:.35;text-decoration:line-through;cursor:not-allowed}
+.fl{display:block;margin-bottom:12px}.fl span{display:block;font-size:14px;font-weight:500;margin-bottom:4px}
+.fl input{width:100%;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:12px;font:inherit;min-height:48px}
+.est{display:flex;align-items:center;gap:12px;background:color-mix(in srgb,var(--acc) 12%,var(--bg));border-radius:14px;padding:12px 14px;margin-bottom:14px}
+.est b{font-size:20px;font-weight:600}.est small{display:block;color:var(--mut)}
+.go{width:100%;border:0;background:var(--deep);color:#fff;border-radius:999px;min-height:54px;font-weight:600;font-size:17px}
+.err{color:#c0392b;min-height:1.4em;margin:0 0 8px;font-size:14px}
+.tk{text-align:center}
+.tk .no{font-size:13px;color:var(--mut)}
+.tk h2{font-family:Amiri,serif;font-weight:400;font-size:36px;margin:4px 0}
+.big{font-size:56px;font-weight:600;line-height:1;margin:10px 0 4px}
+.pill{display:inline-block;background:var(--soft);border-radius:999px;padding:4px 14px;font-size:14px;margin:4px}
+.rows{display:grid;gap:8px;margin-top:12px;text-align:start}
+.rows div{display:flex;justify-content:space-between;border-bottom:1px dashed var(--line);padding-bottom:6px}.rows span{color:var(--mut)}
+.acts{display:grid;gap:10px;margin-top:14px}
+.b2{display:block;text-align:center;border:1.5px solid var(--line);background:var(--bg);border-radius:999px;min-height:48px;padding:11px;text-decoration:none;font-weight:500}
+.b3{border:0;background:none;color:#c0392b;min-height:44px;text-decoration:underline}
+.note{font-size:13px;color:var(--mut);margin:10px 0 0}
+.demo{font-size:13px;color:var(--mut);text-align:center;margin-top:16px}
+.ring{position:fixed;inset:0;background:#000b;display:grid;place-items:center;z-index:20;padding:20px}
+.rbox{background:var(--card);border-radius:24px;padding:26px;text-align:center;max-width:380px;width:100%;animation:pop .4s}
+.rbox .bell{font-size:56px;animation:sh 1s infinite}
+.rbox h2{font-family:Amiri,serif;font-weight:400;font-size:34px;margin:6px 0}
+.rbox .tno{font-size:44px;font-weight:600;color:var(--acc)}
+@keyframes sh{0%,100%{transform:rotate(0)}25%{transform:rotate(-15deg)}75%{transform:rotate(15deg)}}
+@keyframes pop{from{transform:scale(.7);opacity:0}}
+</style>
+</head>
+<body>
+<nav><div class="w"><a class="b" href="./">سُرى</a><a class="mn" href="./#menu">المنيو</a></div></nav>
+<main id="main"></main>
+<div class="ring" id="ring" hidden role="alertdialog" aria-labelledby="rgh"><div class="rbox"><div class="bell">🔔</div><h2 id="rgh">طاولتك جاهزة!</h2><div class="tno" id="rgT"></div><p id="rgZ"></p><button class="go" id="rgOk">جاي 👍</button></div></div>
+
+<script src="floor.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const WA='966507409049';
+const q=new URLSearchParams(location.search);
+let tno=q.get('t')||'',tph=(q.get('ph')||'').replace(/\D/g,'');
+let F={mode:'q',size:2,zone:null,date:null,time:null};
+let D=qLoad(),actx,wl,ringT,lastSt=null,alerts=false;
+
+// ===== الصفحة الأولى: اختيار الطابور أو الحجز =====
+function liveHtml(){return ZONES.map(z=>{const a=D.list.filter(x=>x.kind==='q'&&x.st==='ينتظر'&&x.zone===z.id).length,w=waitFor(D,z.id,2,a);
+return `<div><small>${z.icon} ${z.name}</small><b>${w===0?'فاضي':a?`قبلك ${a}`:'—'}</b><small>${w?`~${w} د`:'&nbsp;'}</small></div>`}).join('')}
+function form(){
+const days=[];for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()+i);days.push(qymd(d))}
+if(F.mode==='b'&&!F.date)F.date=days[0];
+const zs=ZONES.map(z=>{const fit=TABLES.filter(t=>t.zone===z.id&&t.seats>=F.size);let av='';
+if(!fit.length)av='ما تكفي عددكم';
+else if(F.mode==='q'){const a=D.list.filter(x=>x.kind==='q'&&x.st==='ينتظر'&&x.zone===z.id).length,w=waitFor(D,z.id,F.size,a);av=w===0?'✓ فيه طاولة فاضية':`قبلك ${a} · ~${w} دقيقة`}
+else av=F.time?(bookFree(D,z.id,F.size,F.date,F.time)>0?'✓ متاح بهالوقت':'محجوز بهالوقت'):`${fit.length} طاولات تناسبكم`;
+const off=!fit.length||(F.mode==='b'&&F.time&&bookFree(D,z.id,F.size,F.date,F.time)<=0);
+return `<button class="zn" data-z="${z.id}" aria-pressed="${F.zone===z.id}" ${off?'disabled':''}><b>${z.icon} ${z.name}</b><small>${z.desc}</small><span class="av">${av}</span></button>`}).join('');
+const now=new Date(),nowT=`${qpad(now.getHours())}:${qpad(now.getMinutes())}`;
+const times=F.mode==='b'?bookSlots().map(t=>{const past=F.date===qymd(now)&&t<=nowT,full=F.zone&&bookFree(D,F.zone,F.size,F.date,t)<=0;return `<button data-tm="${t}" aria-pressed="${F.time===t}" ${past||full?'disabled':''}>${t12(t)}</button>`}).join(''):'';
+let est='';if(F.mode==='q'&&F.zone){const a=D.list.filter(x=>x.kind==='q'&&x.st==='ينتظر'&&x.zone===F.zone).length,w=waitFor(D,F.zone,F.size,a);
+est=`<div class="est"><span style="font-size:30px">${w===0?'🎉':'⏳'}</span><div>${w===0?'<b>فيه طاولة فاضية الحين</b><small>سجّل اسمك وتعال، ونجهزها لك</small>':`<b>قبلك ${a} · تقريبًا ${w} دقيقة</b><small>سجّل وروح تمشّى، وبيرن جوالك أول ما تجهز طاولتك</small>`}</div></div>`}
+$('main').innerHTML=`<div class="hd"><h1>احجز طاولتك</h1><p>شوف كم قبلك، واختر جلستك، وجوالك يرن لما تجهز</p></div>
+<div class="live" aria-label="الانتظار الحين">${liveHtml()}</div>
+<div class="tabs" role="tablist"><button data-m="q" aria-pressed="${F.mode==='q'}">⏳ الطابور الحين</button><button data-m="b" aria-pressed="${F.mode==='b'}">📅 حجز بموعد</button></div>
+<div class="card size"><h4 style="margin:0">كم شخص؟</h4><div class="step"><button id="sm" aria-label="أقل">−</button><b id="sz">${F.size}</b><button id="sp" aria-label="أكثر">+</button></div></div>
+${F.mode==='b'?`<div class="card"><h4>متى؟</h4><div class="days" id="days">${days.map((d,i)=>`<button data-d="${d}" aria-pressed="${F.date===d}">${i===0?'اليوم':i===1?'بكرة':AR_D[new Date(d+'T12:00').getDay()]}<small>${new Date(d+'T12:00').getDate()} ${AR_M[new Date(d+'T12:00').getMonth()]}</small></button>`).join('')}</div><div class="times" id="times">${times}</div></div>`:''}
+<div class="card"><h4>وين تحب تجلس؟</h4><div class="zones" id="zones">${zs}</div></div>
+<div class="card"><h4>خريطة الجلسات</h4>${floorSVG(D,F.zone)}<div class="legend"><span><i style="background:var(--fr)"></i>فاضية</span><span><i style="background:var(--bz)"></i>مشغولة</span><span><i style="background:var(--hd)"></i>محجوزة</span></div>
+<p class="note" style="text-align:center">تختار نوع الجلسة، والكافيه يجهز لك أنسب طاولة لعددكم.</p></div>
+<form class="card" id="fm" novalidate>${est}
+<label class="fl"><span>الاسم</span><input id="fn" autocomplete="name" required></label>
+<label class="fl"><span>رقم الجوال</span><input id="fp" type="tel" inputmode="tel" dir="ltr" placeholder="05xxxxxxxx" autocomplete="tel" required></label>
+<p class="err" id="err" role="alert"></p>
+<button class="go">${F.mode==='q'?'سجّلني في الطابور':'أكّد الحجز'}</button></form>
+${mine().length?`<p class="demo">عندك حجز؟ <a href="?t=${mine()[0].no}&ph=${mine()[0].phone.slice(-4)}">افتح تذكرتك</a></p>`:''}
+${Q_API?'':'<p class="demo">نموذج تجريبي: الحجز يتحفظ على هالجهاز. افتح <a href="host.html" target="_blank">شاشة الاستقبال</a> من نفس الجهاز وجهّز طاولتك، وشوف كيف يرن.</p>'}`;
+bind()}
+function mine(){let m=[];try{m=JSON.parse(localStorage.getItem('sura-myq'))||[]}catch(e){}return m.map(no=>D.list.find(x=>x.no===no)).filter(x=>x&&!['ملغي','انتهى','لم يحضر'].includes(x.st))}
+function bind(){
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{F.mode=b.dataset.m;F.time=null;form()});
+$('sm').onclick=()=>{if(F.size>1){F.size--;form()}};$('sp').onclick=()=>{if(F.size<10){F.size++;form()}};
+$('zones').onclick=e=>{const b=e.target.closest('[data-z]');if(b&&!b.disabled){F.zone=b.dataset.z;form()}};
+$('days')&&($('days').onclick=e=>{const b=e.target.closest('[data-d]');if(b){F.date=b.dataset.d;F.time=null;form()}});
+$('times')&&($('times').onclick=e=>{const b=e.target.closest('[data-tm]');if(b&&!b.disabled){F.time=b.dataset.tm;form()}});
+$('fm').onsubmit=async e=>{e.preventDefault();const nm=$('fn').value.trim(),ph=$('fp').value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'');
+if(!F.zone)return $('err').textContent='اختر وين تحب تجلس';
+if(F.mode==='b'&&!F.time)return $('err').textContent='اختر الوقت';
+if(nm.length<2){$('fn').focus();return $('err').textContent='اكتب اسمك'}
+if(!/^05\d{8}$/.test(ph)){$('fp').focus();return $('err').textContent='رقم الجوال لازم يبدأ بـ 05 ويكون 10 أرقام'}
+const e2={no:(F.mode==='q'?'Q-':'B-')+(100+Math.floor(Date.now()/1000)%900),kind:F.mode,name:nm,phone:ph,size:F.size,zone:F.zone,date:F.mode==='b'?F.date:qymd(new Date()),time:F.mode==='b'?F.time:'',st:F.mode==='q'?'ينتظر':'مؤكد',table:'',t:Date.now()};
+if(Q_API){try{const j=await qPost({action:'join',e:e2});if(!j.ok)return $('err').textContent=j.err==='full'?'انحجز هالوقت قبل شوي، اختر وقت ثاني':'ما قدرنا نسجلك، جرّب مرة ثانية';e2.no=j.no||e2.no}catch(x){return $('err').textContent='تأكد من النت وجرّب مرة ثانية'}}
+D=qLoad();D.list.push(e2);qSave(D);
+let m=[];try{m=JSON.parse(localStorage.getItem('sura-myq'))||[]}catch(x){}m.unshift(e2.no);try{localStorage.setItem('sura-myq',JSON.stringify(m.slice(0,5)))}catch(x){}
+history.replaceState(null,'',`?t=${e2.no}&ph=${ph.slice(-4)}`);tno=e2.no;tph=ph.slice(-4);wake0();ticket()}}
+
+// ===== التذكرة: حالتك لحظة بلحظة =====
+function tone(){if(!actx)return;let t=actx.currentTime;for(const f of [784,1047,1319,1047]){const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.6,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.25);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.27);t+=.22}}
+function wake0(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}alerts=true;(async()=>{try{wl=await navigator.wakeLock.request('screen')}catch(e){}})()}
+function ring(e){$('rgT').textContent='طاولة '+e.table;$('rgZ').textContent=`${zoneOf(e.zone).icon} ${zoneOf(e.zone).name} · تفضّل للاستقبال`;$('ring').hidden=false;let n=0;const go=()=>{tone();navigator.vibrate&&navigator.vibrate([400,200,400]);document.title=(n%2?'🔔 ':'')+'طاولتك جاهزة!';if(++n>30)stopRing()};go();clearInterval(ringT);ringT=setInterval(go,1600)}
+function stopRing(){clearInterval(ringT);$('ring').hidden=true;document.title='احجز طاولتك · كافيه سُرى'}
+$('rgOk').onclick=stopRing;
+function ticket(){const e=D.list.find(x=>x.no===tno);if(!e||e.phone.slice(-4)!==tph){tno='';history.replaceState(null,'',location.pathname);return form()}
+const z=zoneOf(e.zone);if(e.st==='جاهزة'&&lastSt&&lastSt!=='جاهزة')ring(e);lastSt=e.st;
+let top='';
+if(e.kind==='q'&&e.st==='ينتظر'){const a=aheadOf(D,e),w=waitFor(D,e.zone,e.size,a);top=`<div class="no">تذكرة ${e.no}</div><h2>أنت في الطابور</h2><div class="big">${a?a:'🎉'}</div><div>${a?'مجموعات قبلك':'أنت التالي'}</div><span class="pill">⏳ تقريبًا ${w||5} دقيقة</span>
+${alerts?'<p class="note">🔔 التنبيه شغّال: خلّ الصفحة مفتوحة، وبيرن جوالك أول ما تجهز طاولتك.</p>':'<button class="go" id="al" style="margin-top:12px">🔔 نبّهني لما تجهز طاولتي</button>'}`}
+else if(e.st==='جاهزة')top=`<div class="no">تذكرة ${e.no}</div><h2>طاولتك جاهزة!</h2><div class="big" style="color:var(--acc)">${e.table}</div><div>تفضّل للاستقبال، وطاولتك منوّرة في الخريطة</div>`;
+else if(e.st==='جلس')top=`<h2>بالعافية 🌿</h2><p class="note">جالس في طاولة ${e.table}. تقدر تتصفح المنيو وتجهز قائمتك للويتر.</p><a class="go" style="display:grid;place-items:center;text-decoration:none;margin-top:12px" href="./#menu">افتح المنيو</a>`;
+else if(e.kind==='b'&&e.st==='مؤكد')top=`<div class="no">حجز ${e.no}</div><h2>حجزك مؤكد</h2><div class="big" style="font-size:34px">${dayAr(e.date)}</div><span class="pill">🕘 ${t12(e.time)}</span><p class="note">نمسك لك الطاولة 15 دقيقة بعد الموعد.</p>`;
+else top=`<h2>${e.st==='ملغي'?'انلغى الحجز':e.st==='انتهى'?'نورتنا 🌿':'فاتك الموعد'}</h2><a class="go" style="display:grid;place-items:center;text-decoration:none;margin-top:12px" href="reserve.html">احجز من جديد</a>`;
+const live=['ينتظر','جاهزة','مؤكد'].includes(e.st);
+$('main').innerHTML=`<div class="card tk">${top}</div>
+<div class="card">${floorSVG(D,e.zone,e.table||null)}<div class="rows"><div><span>الاسم</span><b>${esc(e.name)}</b></div><div><span>العدد</span><b>${e.size} أشخاص</b></div><div><span>الجلسة</span><b>${z.icon} ${z.name}</b></div>${e.kind==='b'?`<div><span>الموعد</span><b>${dayAr(e.date)} · ${t12(e.time)}</b></div>`:''}</div></div>
+<div class="acts">${live?`<a class="b2" href="https://wa.me/${WA}?text=${encodeURIComponent(`📌 سُرى · حجز طاولة\nرقم ${e.no}\n`)}" target="_blank" rel="noopener">💬 تواصل معنا</a><button class="b3" id="cx">إلغاء ${e.kind==='q'?'مكاني في الطابور':'الحجز'}</button>`:''}</div>
+${Q_API?'':'<p class="demo">نموذج: افتح <a href="host.html" target="_blank">شاشة الاستقبال</a> من نفس الجهاز، واضغط "جهّز طاولة"، وشوف هالصفحة كيف ترن.</p>'}`;
+$('al')&&($('al').onclick=()=>{wake0();ticket()});
+$('cx')&&($('cx').onclick=async()=>{if(!confirm('متأكد تبي تلغي؟'))return;if(Q_API)qPost({action:'pcancel',no:e.no,ph:tph}).catch(()=>{});D=qLoad();const x=D.list.find(y=>y.no===e.no);if(x){x.st='ملغي';x.cx=Date.now()}qSave(D);ticket()})}
+
+// التحديث: من النظام كل 4 ثواني، أو من الجهاز نفسه
+async function refresh(){if(Q_API){try{const j=await qGet(tno?{action:'ticket',no:tno,ph:tph}:{action:'live'});if(j.ok){const L=qLoad();L.tables=j.tables||{};if(j.list)L.list=j.list.concat(L.list.filter(x=>!j.list.some(y=>y.no===x.no)));if(j.e){const i=L.list.findIndex(x=>x.no===j.e.no);if(i>=0)L.list[i]=j.e;else L.list.push(j.e)}qSave(L)}}catch(e){}}
+const was=JSON.stringify(D);D=qLoad();if(JSON.stringify(D)===was)return;if(tno)ticket();else if(!document.activeElement||document.activeElement.tagName!=='INPUT')form()}
+addEventListener('storage',e=>{if(e.key===QLS)refresh()});setInterval(refresh,4000);
+try{const m=localStorage.getItem('sura-mode');if(m)document.documentElement.dataset.mode=m}catch(e){}
+tno?ticket():form();refresh();
+}
+</script>
+</body>
+</html>
