@@ -159,7 +159,7 @@ try{const j=await api({action:'set',pin,no,st});if(!j.ok)throw 0;toast(`✓ ${no
 
 /* ---------- الرسم ---------- */
 function ago(t){const m=Math.max(0,Math.round((Date.now()-t)/60000));return m<1?'الحين':m<60?`قبل ${m} د`:`قبل ${Math.floor(m/60)} س`}
-function wa(p){p=String(p).replace(/\D/g,'');return p.startsWith('05')?'966'+p.slice(1):p}
+function wa(p){if(/•/.test(p))return '';p=String(p).replace(/\D/g,'');return p.startsWith('05')?'966'+p.slice(1):p}
 function waMsg(r,ready){return `https://wa.me/${wa(r.phone)}?text=${encodeURIComponent(ready?`مرحبًا ${r.name} 👋\nطلبك رقم ${r.no} من سُرى جاهز ✅\nتفضّل استلمه من الكاونتر ☕`:`مرحبًا ${r.name} 👋\nطلبك رقم ${r.no} من سُرى طلع مع المندوب 🛵 وبيوصلك قريب`)}`}
 function card(r){const cash=/كاشير/.test(r.pay),s=ST.indexOf(r.st),isDel=/توصيل/.test(r.type),isTbl=/طاولة/.test(r.type),parts=String(r.place||'').split(' | '),map=parts.find(x=>/^https:\/\/maps\.google\.com\//.test(x)),info=parts.filter(x=>x&&x!==map);
 const tag=isDel?`<span class="tag del">🛵 ${esc(r.type.replace('توصيل - ',''))}</span>`:isTbl?`<span class="tag tbl">🪑 ${esc(r.place||'طاولة')}</span>`:`<span class="tag">🛍 استلام</span>`;
@@ -196,7 +196,7 @@ setInterval(()=>{if(!$('app').hidden)draw()},60000);
 async function enter(p,auto){$('perr').textContent='';pin=p;
 if(!auto){actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume();beep(1)}
 let j;try{j=await api({action:'list',pin})}catch(e){j={notjson:true}}
-if(j.ok){try{localStorage.setItem('sura-pin',pin)}catch(e){}$('gate').hidden=true;$('app').hidden=false;wake();rows=j.rows.filter(r=>r.no);check();poll=setInterval(load,7000);return}
+if(j.ok){try{localStorage.setItem('sura-pin',pin)}catch(e){}if(j.role==='demo'){$('demoNote').textContent='وضع التجربة (1234): هذي طلبات حقيقية من الموقع، حرّكها وشوف كيف تتغير عند الزبون. الجوالات والعناوين مخفية.';$('demoNote').hidden=false}$('gate').hidden=true;$('app').hidden=false;wake();rows=j.rows.filter(r=>r.no);check();poll=setInterval(load,7000);return}
 if(j.err==='pin'&&pin!==DEMO_PIN){$('perr').textContent='الرمز غلط';$('pin').select();return}
 if(pin!==DEMO_PIN){$('perr').textContent=j.notjson?'ما قدرنا نتصل بالنظام، تأكد من النت وجرّب':'الرمز غلط';return}
 $('gate').hidden=true;$('app').hidden=false;wake();demoStart()}

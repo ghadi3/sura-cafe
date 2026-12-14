@@ -1,4 +1,4 @@
-// نظام سُرى - الإصدار 3.1
+// نظام سُرى - الإصدار 3.2
 // الطلبات + لوحة سُرى (الإعدادات والصور) + رمز المالك ورمز الكاشير
 
 // السكربت يعرف شيته لحاله (الشيت اللي فتحته منه). ما يحتاج تعدّل شي هنا عند نسخه لعميل.
@@ -7,7 +7,11 @@ var SHEET_ID = "";   // اتركه فاضي
 // ===== غيّر هذين الرمزين قبل النشر =====
 var OWNER_PIN = "";   // رمزك أنت (المالك): يفتح كل شي. مثال: "4826"
 var STAFF_PIN = "";   // رمز الكاشير: يفتح الطلبات بس. مثال: "7310"
-// لا تستخدم 1234 ولا 5678، هذي رموز التجربة للزوار
+// لا تستخدم 1234 ولا 5678 رموزًا حقيقية
+
+// رمز التجربة العام للزوار: يشوف الطلبات ويحركها بس، والجوالات والعناوين مخفية.
+// يوم تبيع النظام لعميل: خلّه فاضي ""
+var DEMO_PIN = "1234";
 
 var ST = ["ينتظر التأكيد", "جديد", "قيد التحضير", "جاهز", "مع المندوب", "تم التسليم", "ملغي"];
 
@@ -17,9 +21,10 @@ function cfgSheet() { return ss().getSheetByName("إعدادات اللوحة") 
 function out(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 function clean(v) { var s = String(v == null ? "" : v).slice(0, 2000); if (/^[=+\-@]/.test(s)) s = "'" + s; return s; }
 
-// يرجّع "owner" أو "staff" أو null
+// يرجّع "owner" أو "staff" أو "demo" أو null
 function role(pin) {
   pin = String(pin || "");
+  if (DEMO_PIN && pin === DEMO_PIN) return "demo";
   if (!pin || pin === "1234" || pin === "5678") return null;
   if (OWNER_PIN && pin === OWNER_PIN) return "owner";
   if (STAFF_PIN && pin === STAFF_PIN) return "staff";
@@ -110,8 +115,14 @@ function doGet(e) {
       var v2 = s2.getRange(Math.max(2, n2 - 80), 1, Math.min(81, n2 - 1), 11).getValues();
       for (var i = 0; i < v2.length; i++) {
         var x = v2[i];
-        rows.push({ no: x[0], t: x[1] instanceof Date ? x[1].getTime() : x[1], name: x[2], phone: String(x[3]).replace(/'/g, ""),
-          items: x[4], type: x[5], place: x[6], when: x[7], pay: x[8], total: x[9], st: x[10] });
+        var ph = String(x[3]).replace(/'/g, ""), pl = x[6], nm = x[2];
+        if (rl === "demo") {
+          ph = ph ? "05•••••" + ph.slice(-2) : "";
+          nm = String(nm).split(" ")[0];
+          if (/توصيل/.test(String(x[5]))) pl = "العنوان مخفي في وضع التجربة";
+        }
+        rows.push({ no: x[0], t: x[1] instanceof Date ? x[1].getTime() : x[1], name: nm, phone: ph,
+          items: x[4], type: x[5], place: pl, when: x[7], pay: x[8], total: x[9], st: x[10] });
       }
     }
     return out({ ok: true, v: 3, role: rl, rows: rows });
