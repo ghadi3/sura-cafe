@@ -1,4 +1,4 @@
-// نظام سُرى - الإصدار 3.2
+// نظام سُرى - الإصدار 3.3
 // الطلبات + لوحة سُرى (الإعدادات والصور) + رمز المالك ورمز الكاشير
 
 // السكربت يعرف شيته لحاله (الشيت اللي فتحته منه). ما يحتاج تعدّل شي هنا عند نسخه لعميل.
@@ -62,10 +62,19 @@ function doPost(e) {
     var st = String(d.type || "") === "على الطاولة" ? ST[0] : ST[1];
     sh().appendRow([clean(d.no), new Date(), clean(d.name), "'" + clean(d.phone), clean(d.items), clean(d.type),
       clean(d.place), clean(d.when), clean(d.pay), Number(d.total) || 0, st]);
+    if (DEMO_PIN) cleanOld();
     return out({ ok: true });
   } catch (err) {
     return out({ ok: false, err: String(err) });
   } finally { lock.releaseLock(); }
+}
+
+// نسخة التجربة بس (لما يكون فيه رمز تجربة): تمسح الطلبات اللي عمرها أكثر من يومين، عشان الشيت يبقى نظيف
+function cleanOld() {
+  var s = sh(), n = s.getLastRow(); if (n < 3) return;
+  var dates = s.getRange(2, 2, n - 1, 1).getValues(), limit = Date.now() - 2 * 24 * 3600 * 1000, k = 0;
+  while (k < dates.length - 1 && dates[k][0] instanceof Date && dates[k][0].getTime() < limit) k++;
+  if (k > 0) s.deleteRows(2, k);
 }
 
 function find(no) {
