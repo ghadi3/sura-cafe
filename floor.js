@@ -1,4 +1,4 @@
-// سُرى: الجلسات والطاولات والطابور والحجوزات (مشترك بين صفحة الحجز وشاشة الاستقبال)
+// سُكّر: الجلسات والطاولات والطابور والحجوزات (مشترك بين صفحة الحجز وشاشة الاستقبال)
 
 // ⚙️ رابط سكربت قوقل. فاضي = نموذج يحفظ على نفس الجهاز بس
 const Q_API = '';
@@ -11,7 +11,7 @@ const ZONES = [
   { id: 'out', name: 'خارجي', icon: '🌙', desc: 'جلسات الحوش' }
 ];
 
-// خريطة الطاولات (إحداثيات داخل رسمة 360×440). المالك يعدّلها من لوحة سُرى ← الجلسات
+// خريطة الطاولات (إحداثيات داخل رسمة 360×440). المالك يعدّلها من لوحة سُكّر ← الجلسات
 let TABLES = [
   { id: 'W1', zone: 'win', seats: 2, x: 30, y: 44, w: 54, h: 40 },
   { id: 'W2', zone: 'win', seats: 2, x: 104, y: 44, w: 54, h: 40 },
@@ -33,7 +33,7 @@ let AVG_MIN = 40;
 let BOOK_HOURS = [16, 23]; // من 4 العصر لين 11 الليل، كل نص ساعة
 
 const DEF_FLOOR = { tables: JSON.parse(JSON.stringify(TABLES)), avg: AVG_MIN, hours: BOOK_HOURS.slice() };
-// إعدادات الجلسات من لوحة سُرى (لو المالك عدّلها)
+// إعدادات الجلسات من لوحة سُكّر (لو المالك عدّلها)
 function applyFloor(c) {
   const f = c && c.floor; if (!f) return;
   if (Array.isArray(f.tables) && f.tables.length) TABLES = f.tables.filter(t => t && t.id && zoneOf(t.zone)).map(t => ({ id: String(t.id).slice(0, 4), zone: t.zone, seats: Math.min(20, Math.max(1, +t.seats || 2)), x: +t.x || 0, y: +t.y || 0, w: +t.w || 60, h: +t.h || 48, round: t.round ? 1 : 0 }));
@@ -88,7 +88,7 @@ function bookFree(D, zone, size, date, time) {
 
 // رسم الخريطة: hi = نوع الجلسة المختار، mine = طاولتك أو الطاولة المختارة
 // كل نوع جلسة ينرسم له مكان حول طاولاته تلقائيًا، فالمالك يحرك الطاولات بس
-const ZONE_BG = { in: 'var(--zin,#a8875a14)', win: 'var(--zwin,#7fb2d61f)', fam: 'var(--zfam,#b5637e14)', out: 'var(--zout,#2f6b4f14)' };
+const ZONE_BG = { in: 'var(--zin,#FF6F9F14)', win: 'var(--zwin,#7fb2d61f)', fam: 'var(--zfam,#b5637e14)', out: 'var(--zout,#2f6b4f14)' };
 function floorSVG(D, hi, mine) {
   const col = { free: 'var(--fr)', busy: 'var(--bz)', held: 'var(--hd)' };
   const areas = ZONES.map(z => {

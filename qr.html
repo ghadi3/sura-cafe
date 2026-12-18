@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>باركود الطاولات · سُرى</title>
+<title>باركود الطاولات · سُكّر</title>
 <link rel="icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f7efe4;--ink:#2a1a12;--acc:#e8603c;--soft:#ead9c4;--line:#dcc6ad}
+:root{--bg:#f7efe4;--ink:#23224A;--acc:#e8603c;--soft:#ead9c4;--line:#dcc6ad}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Readex Pro",Tahoma,sans-serif}
@@ -24,14 +24,15 @@ button{font:inherit;background:var(--acc);color:#fff;border:0;border-radius:12px
 .sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;max-width:900px;margin:0 auto;padding:0 16px 40px}
 .card{background:#fff;border-radius:22px;padding:22px 18px;text-align:center;border:2px solid var(--soft);break-inside:avoid;page-break-inside:avoid}
 .brand{font-size:34px;font-weight:700;line-height:1}
-.brand span{color:var(--acc)}
+
 .t1{font-weight:600;margin:8px 0 12px}
 .qr{width:180px;height:180px;margin:0 auto;display:grid;place-items:center}
 .qr img,.qr canvas{width:180px!important;height:180px!important}
 .tbl{margin:14px auto 4px;background:var(--ink);color:#fff;border-radius:999px;padding:6px 22px;display:inline-block;font-weight:700;font-size:20px}
 .t2{font-size:13px;opacity:.75;margin-top:6px}
-.card.door{border:2px solid var(--ink)}.card.door .tbl{background:#a8875a}
+.card.door{border:2px solid var(--ink)}.card.door .tbl{background:#FF6F9F}
 @media print{.bar{display:none}body{background:#fff}.sheet{grid-template-columns:repeat(2,1fr);padding:0;gap:10mm}.card{border:1.5px dashed #bbb}@page{size:A4;margin:12mm}}
+.logo{font-family:"Reem Kufi",sans-serif;font-weight:700;position:relative;display:inline-block;line-height:1.3}.logo i{position:absolute;border-radius:.07em}.logo .k1{width:.25em;height:.25em;background:#FF6F9F;top:-.02em;right:38%;transform:rotate(12deg)}.logo .k2{width:.16em;height:.16em;background:#2FC4A0;top:.06em;right:58%;transform:rotate(-10deg)}
 </style>
 </head>
 <body>
@@ -50,13 +51,13 @@ button{font:inherit;background:var(--acc);color:#fff;border:0;border-radius:12px
 <script>
 {
 const $=id=>document.getElementById(id);
-// البطاقات: الباب أول، وبعدها طاولات الخريطة (من لوحة سُرى ← الجلسات)
+// البطاقات: الباب أول، وبعدها طاولات الخريطة (من لوحة سُكّر ← الجلسات)
 function make(){let u=$('u').value.trim()||location.href.replace(/qr\.html.*$/,'');if(!/\/$/.test(u)&&!/\.html$/.test(u))u+='/';
 const cards=[{link:u+'reserve.html?door=1',t1:'امسح وانضم للطابور',tag:'🚪 المدخل',t2:'اعرف كم قبلك، وجوالك يرن لما تجهز طاولتك 🔔'}].concat(TABLES.map(t=>({link:u+'?table='+t.id,t1:'امسح وتصفح المنيو',tag:'طاولة '+t.id,t2:'جهّز قائمتك، والويتر يسجل طلبك ☕'})));
 $('sheet').innerHTML='';cards.forEach((k,i)=>{const link=k.link,c=document.createElement('div');c.className='card'+(i?'':' door');
-c.innerHTML=`<div class="brand">سُر<span>ى</span></div><div class="t1">${k.t1}</div><div class="qr"></div><div class="tbl">${k.tag}</div><div class="t2">${k.t2}</div>`;
+c.innerHTML=`<div class="brand"><span class="logo">سكر<i class="k1"></i><i class="k2"></i></span></div><div class="t1">${k.t1}</div><div class="qr"></div><div class="tbl">${k.tag}</div><div class="t2">${k.t2}</div>`;
 $('sheet').append(c);const q=c.querySelector('.qr');
-if(window.QRCode){new QRCode(q,{text:link,width:360,height:360,colorDark:'#2a1a12',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});q.title=link}
+if(window.QRCode){new QRCode(q,{text:link,width:360,height:360,colorDark:'#23224A',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});q.title=link}
 else{const im=new Image();im.alt='باركود '+k.tag;im.src='https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=0&data='+encodeURIComponent(link);q.append(im)}})}
 $('mk').onclick=make;$('pr').onclick=()=>print();make();
 }

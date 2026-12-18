@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>لوحة سُرى</title>
+<title>لوحة سُكّر</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#2b1a12">
 <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Reem+Kufi:wght@400;700&family=El+Messiri:wght@400;700&family=Lalezar&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&family=Baloo+Bhaijaan+2:wght@600;700;800&family=Reem+Kufi:wght@700&family=Aref+Ruqaa:wght@400;700&family=Reem+Kufi:wght@400;700&family=El+Messiri:wght@400;700&family=Lalezar&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f1e4d1;--card:#fbf5ec;--ink:#2b1a12;--mut:#7a6250;--line:#e2cfb6;--acc:#e8603c;--ok:#1f9d55}
 *{box-sizing:border-box;margin:0}
@@ -91,7 +91,7 @@ select{border:1.5px solid var(--line);border-radius:10px;padding:5px 6px;backgro
 .ghostb{border:1.5px solid var(--line);background:none;border-radius:14px;padding:12px;font-weight:600;flex:none}
 .xtag{font-size:11px;background:var(--acc);color:#fff;border-radius:6px;padding:0 6px;margin-inline-start:6px;vertical-align:middle}
 .rm{border:0;background:none;color:#c0392b;font-size:13px;font-weight:600;padding:0;margin-top:4px}
-.hprev{margin-top:14px;background:#f6f1ea;border:1px solid var(--line);border-radius:16px;padding:26px 14px;text-align:center;min-height:110px;display:grid;place-items:center;overflow:hidden}
+.hprev{margin-top:14px;background:#FFF4F8;border:1px solid var(--line);border-radius:16px;padding:26px 14px;text-align:center;min-height:110px;display:grid;place-items:center;overflow:hidden}
 .hprev span{line-height:1.3;word-break:break-word}
 .fonts{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin-top:6px}
 .fonts button{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:8px 4px;font-size:20px;line-height:1.2}
@@ -111,7 +111,7 @@ input[type=range]{width:100%;accent-color:var(--ink)}
 <section class="login" id="login">
   <div class="box">
     <div style="font-size:40px">☕</div>
-    <h1>لوحة سُرى</h1>
+    <h1>لوحة سُكّر</h1>
     <p>طلباتك وأسعارك وعروضك، في مكان واحد</p>
     <input class="pin" id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="••••">
     <button class="btn" id="enter">دخول</button>
@@ -122,7 +122,7 @@ input[type=range]{width:100%;accent-color:var(--ink)}
 
 <div id="app" hidden>
 <header>
-  <div class="hrow"><h1>لوحة سُرى</h1><a class="view" href="qr.html" target="_blank" id="qrl">🔳 الباركود</a><a class="view" href="./" target="_blank">الموقع ↗</a><button class="view" id="out" style="cursor:pointer">خروج</button></div>
+  <div class="hrow"><h1>لوحة سُكّر</h1><a class="view" href="qr.html" target="_blank" id="qrl">🔳 الباركود</a><a class="view" href="./" target="_blank">الموقع ↗</a><button class="view" id="out" style="cursor:pointer">خروج</button></div>
   <div class="demo">نموذج تجريبي: التعديلات تبان على هذا الجهاز بس</div>
   <nav class="tabs" id="tabs"><button data-tab="orders">🪑 الاستقبال</button><button data-tab="items" class="on">🍰 الأصناف</button><button data-tab="floor">🗺️ الجلسات</button><button data-tab="offers">🔥 العروض</button><button data-tab="season">🌙 الموسم</button></nav>
 </header>
@@ -154,7 +154,7 @@ input[type=range]{width:100%;accent-color:var(--ink)}
     </div>
     <div class="card">
       <h2>عبارة الواجهة</h2>
-      <div class="sub">اكتب العبارة اللي تطلع تحت اسم سُرى، واختر خطها ولونها وحجمها. تشتغل في أي موسم.</div>
+      <div class="sub">اكتب العبارة اللي تطلع تحت اسم سُكّر، واختر خطها ولونها وحجمها. تشتغل في أي موسم.</div>
       <label class="fl" style="margin-top:4px"><span>العبارة</span><input class="in" id="htext" maxlength="40" placeholder="اتركها فاضية للعبارة الأساسية: قهوة تُصنع على مهل"></label>
       <div class="fl"><span>الخط</span><div class="fonts" id="hfonts"></div></div>
       <div class="fl"><span>اللون</span><div class="sws" id="hcols"></div></div>
@@ -175,7 +175,7 @@ input[type=range]{width:100%;accent-color:var(--ink)}
 
 <script src="floor.js"></script>
 <style>
-:root{--fr:#e9dcc6;--bz:#cfc6bb;--hd:#e8b9a0}
+:root{--fr:#CDEFE6;--bz:#DDD8EA;--hd:#FFC2D6}
 .fwrap{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:6px;touch-action:none;user-select:none}
 .floor{width:100%;height:auto;display:block}.floor .room{stroke:var(--line);stroke-width:1.5}.floor .out{stroke:var(--line);stroke-width:1.5;stroke-dasharray:6 6}
 .floor .lb{fill:var(--mut);font-size:11px}.floor .tn{font-size:14px;font-weight:700;fill:var(--ink)}.floor .ts{font-size:10px;fill:var(--ink);opacity:.7}
@@ -262,7 +262,7 @@ const sp=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.m
 let drag=null;
 svg.addEventListener('pointerdown',e=>{const g=e.target.closest('.tb');if(!g)return;const t=f.tables.find(x=>x.id===g.dataset.t);if(!t)return;const p=sp(e);drag={t,g,dx:p.x-t.x,dy:p.y-t.y,moved:false};svg.setPointerCapture(e.pointerId);e.preventDefault()});
 // علامات الترتيب: شبكة نقاط، والطاولة تلقط على خط طاولة ثانية (بداية، وسط، نهاية) ويطلع خط إرشاد
-svg.insertAdjacentHTML('afterbegin','<defs><pattern id="gd" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1.2" fill="#d6c3a6"/></pattern></defs><rect width="360" height="440" fill="url(#gd)"/>');
+svg.insertAdjacentHTML('afterbegin','<defs><pattern id="gd" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1.2" fill="#F3C4D6"/></pattern></defs><rect width="360" height="440" fill="url(#gd)"/>');
 svg.insertAdjacentHTML('beforeend','<g id="guides"></g>');
 const snap=(v,cands)=>{let best=null;for(const c of cands){const d=Math.abs(v-c.v);if(d<7&&(!best||d<best.d))best={...c,d}}return best};
 svg.addEventListener('pointermove',e=>{if(!drag)return;const p=sp(e),t=drag.t;let nx=Math.min(356-t.w,Math.max(4,p.x-drag.dx)),ny=Math.min(436-t.h,Math.max(4,p.y-drag.dy));
@@ -350,8 +350,8 @@ $('oon').onchange=()=>{A.offer.on=$('oon').checked;prevO();save(A.offer.on?'ال
 $('otext').oninput=()=>{A.offer.text=$('otext').value.trim();prevO();save()};
 $('ountil').onchange=()=>{A.offer.until=$('ountil').value;save()};
 $('oideas').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('otext').value=b.textContent;A.offer.text=b.textContent;A.offer.on=true;$('oon').checked=true;prevO();save('العرض ظاهر ✓')};
-function drawCodes(){$('codes').innerHTML=A.codes.length?A.codes.map((c,j)=>`<div class="code" data-j="${j}"><input class="c" data-k="c" value="${esc(c.c||'')}" placeholder="SURA10" maxlength="16"><input data-k="pct" type="number" inputmode="numeric" min="1" max="90" value="${c.pct||''}" placeholder="%"><input class="d" data-k="until" type="date" value="${c.until||''}" title="ينتهي"><label class="sw"><input type="checkbox" data-k="on"${c.on===false?'':' checked'}><span></span></label><button class="del" data-k="del" aria-label="حذف">✕</button></div>`).join(''):'<div class="sub" style="margin:8px 0 0">ما فيه أكواد للحين.</div>'}
-$('addc').onclick=()=>{A.codes.push({c:A.codes.length?'':'SURA10',pct:10,on:true});drawCodes();save('انضاف كود ✓')};
+function drawCodes(){$('codes').innerHTML=A.codes.length?A.codes.map((c,j)=>`<div class="code" data-j="${j}"><input class="c" data-k="c" value="${esc(c.c||'')}" placeholder="SUKKAR10" maxlength="16"><input data-k="pct" type="number" inputmode="numeric" min="1" max="90" value="${c.pct||''}" placeholder="%"><input class="d" data-k="until" type="date" value="${c.until||''}" title="ينتهي"><label class="sw"><input type="checkbox" data-k="on"${c.on===false?'':' checked'}><span></span></label><button class="del" data-k="del" aria-label="حذف">✕</button></div>`).join(''):'<div class="sub" style="margin:8px 0 0">ما فيه أكواد للحين.</div>'}
+$('addc').onclick=()=>{A.codes.push({c:A.codes.length?'':'SUKKAR10',pct:10,on:true});drawCodes();save('انضاف كود ✓')};
 $('codes').addEventListener('input',e=>{const r=e.target.closest('.code');if(!r)return;const c=A.codes[r.dataset.j],k=e.target.dataset.k;
   if(k==='c')c.c=e.target.value.trim().toUpperCase().replace(/\s/g,'');if(k==='pct')c.pct=Math.max(1,Math.min(90,+e.target.value||0));if(k==='until')c.until=e.target.value;if(k==='on')c.on=e.target.checked;save()});
 $('codes').addEventListener('click',e=>{const b=e.target.closest('[data-k=del]');if(!b)return;A.codes.splice(+b.closest('.code').dataset.j,1);drawCodes();save('انحذف الكود ✓')});
@@ -363,15 +363,15 @@ $('seas').onclick=e=>{const b=e.target.closest('button');if(!b)return;A.season=b
 
 // ===== عبارة الواجهة =====
 const HF=[['amiri','Amiri','نسخ'],['ruqaa','Aref Ruqaa','رقعة'],['kufi','Reem Kufi','كوفي'],['messiri','El Messiri','عصري'],['lalezar','Lalezar','عريض']];
-const HC=['#1f1712','#a8875a','#b08a3e','#b5637e','#2f6b4f','#9c5a3c','#7a6250'];
+const HC=['#23224A','#FF6F9F','#b08a3e','#b5637e','#2f6b4f','#9c5a3c','#7a6250'];
 const SEAW={ramadan:'رمضان كريم',eid:'عيدكم مبارك',national:'دام عزك يا وطن',winter:'دفّي قلبك'};
 function hx(){return A.hero=A.hero||{}}
 function drawHero(){const h=hx();$('htext').value=h.text||'';$('htext').placeholder='اتركها فاضية للعبارة الأساسية: '+(SEAW[A.season]||'قهوة تُصنع على مهل');
-  $('hfonts').innerHTML=HF.map(([k,f,n])=>`<button type="button" data-f="${k}" class="${(h.font||'amiri')===k?'on':''}" style="font-family:'${f}'">سُرى<small>${n}</small></button>`).join('');
-  $('hcols').innerHTML=HC.map(c=>`<button type="button" data-c="${c}" style="background:${c}" class="${(h.color||'#1f1712')===c?'on':''}" aria-label="${c}"></button>`).join('')+`<input type="color" id="hcpick" value="${h.color||'#1f1712'}" title="لون آخر">`;
+  $('hfonts').innerHTML=HF.map(([k,f,n])=>`<button type="button" data-f="${k}" class="${(h.font||'amiri')===k?'on':''}" style="font-family:'${f}'">سُكّر<small>${n}</small></button>`).join('');
+  $('hcols').innerHTML=HC.map(c=>`<button type="button" data-c="${c}" style="background:${c}" class="${(h.color||'#23224A')===c?'on':''}" aria-label="${c}"></button>`).join('')+`<input type="color" id="hcpick" value="${h.color||'#23224A'}" title="لون آخر">`;
   $('hsize').value=h.size||34;$('hbold').checked=!!h.bold;prevH()}
 function prevH(){const h=hx(),f=(HF.find(x=>x[0]===(h.font||'amiri'))||HF[0])[1],z=+(h.size||34),e=$('hprev');
-  e.textContent=h.text||SEAW[A.season]||'قهوة تُصنع على مهل';e.style.fontFamily=`'${f}',serif`;e.style.color=h.color||'#1f1712';e.style.fontSize=Math.min(z,56)+'px';e.style.fontWeight=h.bold?700:400;
+  e.textContent=h.text||SEAW[A.season]||'قهوة تُصنع على مهل';e.style.fontFamily=`'${f}',serif`;e.style.color=h.color||'#23224A';e.style.fontSize=Math.min(z,56)+'px';e.style.fontWeight=h.bold?700:400;
   $('hsizel').textContent=z<30?'صغير':z<44?'وسط':z<58?'كبير':'كبير جدًا'}
 $('htext').oninput=()=>{hx().text=$('htext').value.trim()||undefined;prevH();save()};
 $('hfonts').onclick=e=>{const b=e.target.closest('button');if(!b)return;hx().font=b.dataset.f;drawHero();save('تغيّر الخط ✓')};
