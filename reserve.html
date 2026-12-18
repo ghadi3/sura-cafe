@@ -79,6 +79,7 @@ h4{margin:0 0 10px;font-weight:600;font-size:15px}
 .rows div{display:flex;justify-content:space-between;border-bottom:1px dashed var(--line);padding-bottom:6px}.rows span{color:var(--mut)}
 .acts{display:grid;gap:10px;margin-top:14px}
 .b2{display:block;text-align:center;border:1.5px solid var(--line);background:var(--bg);border-radius:999px;min-height:48px;padding:11px;text-decoration:none;font-weight:500}
+.nbtn{display:grid;grid-template-columns:1fr 1fr;gap:8px}.nbtn button{border:1.5px solid var(--line);background:var(--bg);border-radius:14px;min-height:48px;font-weight:500}.nbtn button[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
 .b3{border:0;background:none;color:#c0392b;min-height:44px;text-decoration:underline}
 .note{font-size:13px;color:var(--mut);margin:10px 0 0}
 .demo{font-size:13px;color:var(--mut);text-align:center;margin-top:16px}
@@ -104,7 +105,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const WA='966507409049';
 const q=new URLSearchParams(location.search);
 let tno=q.get('t')||'',tph=(q.get('ph')||'').replace(/\D/g,'');
-let F={mode:'q',size:2,zone:null,date:null,time:null};
+let F={mode:'q',size:2,zone:null,date:null,time:null};const DOOR=q.has('door');
 let D=qLoad(),actx,wl,ringT,lastSt=null,alerts=false;
 
 // ===== الصفحة الأولى: اختيار الطابور أو الحجز =====
@@ -125,7 +126,7 @@ const now=new Date(),nowT=`${qpad(now.getHours())}:${qpad(now.getMinutes())}`;
 const times=F.mode==='b'?bookSlots().map(t=>{const past=F.date===qymd(now)&&t<=nowT,full=F.zone&&bookFree(D,F.zone,F.size,F.date,t)<=0;return `<button data-tm="${t}" aria-pressed="${F.time===t}" ${past||full?'disabled':''}>${t12(t)}</button>`}).join(''):'';
 let est='';if(F.mode==='q'&&F.zone){const a=D.list.filter(x=>x.kind==='q'&&x.st==='ينتظر'&&x.zone===F.zone).length,w=waitFor(D,F.zone,F.size,a);
 est=`<div class="est"><span style="font-size:30px">${w===0?'🎉':'⏳'}</span><div>${w===0?'<b>فيه طاولة فاضية الحين</b><small>سجّل اسمك وتعال، ونجهزها لك</small>':`<b>قبلك ${a} · تقريبًا ${w} دقيقة</b><small>سجّل وروح تمشّى، وبيرن جوالك أول ما تجهز طاولتك</small>`}</div></div>`}
-$('main').innerHTML=`<div class="hd"><h1>احجز طاولتك</h1><p>شوف كم قبلك، واختر جلستك، وجوالك يرن لما تجهز</p></div>
+$('main').innerHTML=`<div class="hd"><h1>${DOOR?'أهلًا فيك 👋':'احجز طاولتك'}</h1><p>${DOOR?'سجّل اسمك وانضم للطابور، وروح تمشّى، وجوالك يرن لما تجهز طاولتك':'شوف كم قبلك، واختر جلستك، وجوالك يرن لما تجهز'}</p></div>
 <div class="live" aria-label="الانتظار الحين">${liveHtml()}</div>
 <div class="tabs" role="tablist"><button data-m="q" aria-pressed="${F.mode==='q'}">⏳ الطابور الحين</button><button data-m="b" aria-pressed="${F.mode==='b'}">📅 حجز بموعد</button></div>
 <div class="card size"><h4 style="margin:0">كم شخص؟</h4><div class="step"><button id="sm" aria-label="أقل">−</button><b id="sz">${F.size}</b><button id="sp" aria-label="أكثر">+</button></div></div>
@@ -177,11 +178,18 @@ else if(e.st==='جلس')top=`<h2>بالعافية 🌿</h2><p class="note">جا�
 else if(e.kind==='b'&&e.st==='مؤكد')top=`<div class="no">حجز ${e.no}</div><h2>حجزك مؤكد</h2><div class="big" style="font-size:34px">${dayAr(e.date)}</div><span class="pill">🕘 ${t12(e.time)}</span><p class="note">نمسك لك الطاولة 15 دقيقة بعد الموعد.</p>`;
 else top=`<h2>${e.st==='ملغي'?'انلغى الحجز':e.st==='انتهى'?'نورتنا 🌿':'فاتك الموعد'}</h2><a class="go" style="display:grid;place-items:center;text-decoration:none;margin-top:12px" href="reserve.html">احجز من جديد</a>`;
 const live=['ينتظر','جاهزة','مؤكد'].includes(e.st);
-$('main').innerHTML=`<div class="card tk">${top}</div>
+const nb=live?`<div class="card"><h4>بلّغ الاستقبال</h4><div class="nbtn"><button data-n="في الطريق" aria-pressed="${e.note==='في الطريق'}">🚶 أنا في الطريق</button><button data-n="بتأخر 10 دقايق" aria-pressed="${e.note==='بتأخر 10 دقايق'}">⏰ بتأخر 10 دقايق</button></div>${e.note?`<p class="note">✓ وصلهم: ${esc(e.note)}</p>`:''}</div>`:'';
+$('main').innerHTML=`<div class="card tk">${top}</div>${nb}
 <div class="card">${floorSVG(D,e.zone,e.table||null)}<div class="rows"><div><span>الاسم</span><b>${esc(e.name)}</b></div><div><span>العدد</span><b>${e.size} أشخاص</b></div><div><span>الجلسة</span><b>${z.icon} ${z.name}</b></div>${e.kind==='b'?`<div><span>الموعد</span><b>${dayAr(e.date)} · ${t12(e.time)}</b></div>`:''}</div></div>
-<div class="acts">${live?`<a class="b2" href="https://wa.me/${WA}?text=${encodeURIComponent(`📌 سُرى · حجز طاولة\nرقم ${e.no}\n`)}" target="_blank" rel="noopener">💬 تواصل معنا</a><button class="b3" id="cx">إلغاء ${e.kind==='q'?'مكاني في الطابور':'الحجز'}</button>`:''}</div>
+<div class="acts">${live?`<button class="b2" id="sv">💾 احفظ تذكرتي</button><a class="b2" href="https://wa.me/${WA}?text=${encodeURIComponent(`📌 سُرى · حجز طاولة\nرقم ${e.no}\n`)}" target="_blank" rel="noopener">💬 تواصل معنا</a><button class="b3" id="cx">إلغاء ${e.kind==='q'?'مكاني في الطابور':'الحجز'}</button>`:''}</div>
 ${Q_API?'':'<p class="demo">نموذج: افتح <a href="host.html" target="_blank">شاشة الاستقبال</a> من نفس الجهاز، واضغط "جهّز طاولة"، وشوف هالصفحة كيف ترن.</p>'}`;
 $('al')&&($('al').onclick=()=>{wake0();ticket()});
+// "أنا في الطريق" و"بتأخر": توصل للاستقبال على طول
+document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{const n=b.dataset.n;if(Q_API)qPost({action:'pnote',no:e.no,ph:tph,note:n}).catch(()=>{});D=qLoad();const x=D.list.find(y=>y.no===e.no);if(x){x.note=n;x.nt=Date.now()}qSave(D);ticket()});
+// احفظ تذكرتي: يرسلها لنفسه واتساب أو أي مكان
+$('sv')&&($('sv').onclick=async()=>{const url=location.href,txt=`تذكرتي في سُرى 🪑\n${e.kind==='q'?'طابور':'حجز'} ${e.no} · ${e.size} أشخاص · ${z.name}${e.kind==='b'?`\n${dayAr(e.date)} ${t12(e.time)}`:''}\n`;
+if(navigator.share){try{await navigator.share({title:'تذكرتي في سُرى',text:txt,url});return}catch(x){if(x.name==='AbortError')return}}
+open('https://wa.me/?text='+encodeURIComponent(txt+url),'_blank')});
 $('cx')&&($('cx').onclick=async()=>{if(!confirm('متأكد تبي تلغي؟'))return;if(Q_API)qPost({action:'pcancel',no:e.no,ph:tph}).catch(()=>{});D=qLoad();const x=D.list.find(y=>y.no===e.no);if(x){x.st='ملغي';x.cx=Date.now()}qSave(D);ticket()})}
 
 // التحديث: من النظام كل 4 ثواني، أو من الجهاز نفسه

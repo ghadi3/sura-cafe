@@ -80,7 +80,7 @@ header b{font-family:Amiri,serif;font-size:26px;margin-inline-end:auto}
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let D=qLoad(),PIN='',sound=true,actx,picking=null,known=null;const fresh=new Set();
+let D=qLoad(),PIN='',sound=true,actx,picking=null,known=null,nSeeded=false;const seenN=new Set();const fresh=new Set();
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)}
 function beep(){if(!sound||!actx)return;let t=actx.currentTime;for(const f of [784,1047,1319]){const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.45,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.35);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.4);t+=.16}}
 const wa=p=>{p=String(p).replace(/\D/g,'');return p.startsWith('05')?'966'+p.slice(1):p};
@@ -100,7 +100,7 @@ else if(e.st==='جلس')acts=`<button class="p" data-a="done" data-no="${e.no}">
 let pick='';if(picking===e.no){const fit=TABLES.filter(t=>t.zone===e.zone&&t.seats>=e.size&&tblSt(D,t.id)==='free'),other=TABLES.filter(t=>t.zone!==e.zone&&t.seats>=e.size&&tblSt(D,t.id)==='free');
 pick=`<div class="pick">${fit.length?fit.map(t=>`<button data-a="give" data-no="${e.no}" data-t="${t.id}">${t.id} · ${t.seats}</button>`).join(''):'<span class="hint">ما فيه طاولة فاضية بهالجلسة</span>'}${other.length?`<span class="hint" style="width:100%">أو من جلسة ثانية:</span>${other.map(t=>`<button data-a="give" data-no="${e.no}" data-t="${t.id}" style="border-color:var(--line)">${t.id} · ${zoneOf(t.zone).name}</button>`).join('')}`:''}</div>`}
 const info=kind==='b'?`🕘 ${t12(e.time)}`:kind==='q'?(e.st==='ينتظر'?`قبله ${a} · ينتظر من ${mins(e.t)} د`:`جاهزة من ${mins(e.rt||e.t)} د`):`من ${mins(e.st_t||e.t)} د`;
-return `<div class="c${fresh.has(e.no)?' fresh':''}"><div class="top"><b>${esc(e.name)}</b><span class="tag">${e.size} أشخاص</span><span class="tag">${z.icon} ${z.name}</span>${e.table?`<span class="tag ${e.st==='جاهزة'?'r':'g'}">🪑 ${e.table}</span>`:''}${e.walk?'<span class="tag">عند الباب</span>':''}</div>
+return `<div class="c${fresh.has(e.no)?' fresh':''}"><div class="top"><b>${esc(e.name)}</b><span class="tag">${e.size} أشخاص</span><span class="tag">${z.icon} ${z.name}</span>${e.table?`<span class="tag ${e.st==='جاهزة'?'r':'g'}">🪑 ${e.table}</span>`:''}${e.walk?'<span class="tag">عند الباب</span>':''}${e.note?`<span class="tag r">${e.note==='في الطريق'?'🚶':'⏰'} ${esc(e.note)} · قبل ${mins(e.nt)} د</span>`:''}</div>
 <div class="meta">${info} · #${esc(e.no)}${e.phone?` · <a href="tel:${esc(e.phone)}">${esc(e.phone)}</a>`:''}</div><div class="acts">${acts}</div>${pick}</div>`}
 
 function draw(){const today=qymd(new Date());
@@ -132,7 +132,8 @@ D.list.push(en);save({action:'join',e:en,staff:1});$('an').value='';toast(`ان�
 
 // المتابعة: حجز جديد يرن، وإلغاء من الزبون يطلع تنبيه
 function check(){const ids=new Set(D.list.map(e=>e.no));if(known){const nw=D.list.filter(e=>!known.has(e.no)&&!e.walk);if(nw.length){nw.forEach(e=>fresh.add(e.no));beep();navigator.vibrate&&navigator.vibrate([300,150,300]);const e=nw[0];toast(e.kind==='q'?`🔔 انضم للطابور: ${e.name} · ${e.size} أشخاص`:`🔔 حجز جديد: ${e.name} · ${dayAr(e.date)} ${t12(e.time)}`)}
-for(const e of D.list)if(e.cx&&!e._seenCx&&known.has(e.no)){e._seenCx=1;toast(`❌ ألغى: ${e.name}`)}}known=ids;draw()}
+for(const e of D.list)if(e.cx&&!e._seenCx&&known.has(e.no)){e._seenCx=1;toast(`❌ ألغى: ${e.name}`)}
+for(const e of D.list){const k=e.no+e.nt;if(e.nt&&!seenN.has(k)){seenN.add(k);if(known.has(e.no)&&nSeeded){beep();toast(`${e.note==='في الطريق'?'🚶':'⏰'} ${e.name}: ${e.note}`)}}}nSeeded=true}known=ids;draw()}
 async function sync(){if(Q_API){try{const j=await qGet({action:'host',pin:PIN});if(j.ok){D={list:j.list,tables:j.tables||{}};qSave(D)}}catch(e){}}else D=qLoad();check()}
 addEventListener('storage',e=>{if(e.key===QLS&&!Q_API)sync()});
 

@@ -1,4 +1,4 @@
-// نظام سُرى - الإصدار 4.1
+// نظام سُرى - الإصدار 4.2
 // حجز الطاولات + الطابور + شاشة الاستقبال + لوحة سُرى (الإعدادات والصور)
 // السكربت يعرف شيته لحاله (الشيت اللي فتحته منه)
 
@@ -15,7 +15,7 @@ var DEF_TABLES = [["W1","win",2],["W2","win",2],["W3","win",2],["T1","in",4],["T
   ["F1","fam",6],["F2","fam",8],["O1","out",4],["O2","out",4],["O3","out",6]];
 var KIND = { q: "طابور", b: "حجز" };
 var ZONE = { "in": "داخلي", win: "بجنب الشباك", fam: "عائلي", out: "خارجي" };
-var HEAD = ["الرقم", "وقت التسجيل", "النوع", "الاسم", "الجوال", "العدد", "الجلسة", "التاريخ", "الوقت", "الحالة", "الطاولة", "t", "جاهزة", "ألغى بنفسه", "عند الباب"];
+var HEAD = ["الرقم", "وقت التسجيل", "النوع", "الاسم", "الجوال", "العدد", "الجلسة", "التاريخ", "الوقت", "الحالة", "الطاولة", "t", "جاهزة", "ألغى بنفسه", "عند الباب", "رسالة الزبون", "وقت الرسالة"];
 var STS = ["ينتظر", "مؤكد", "جاهزة", "جلس", "انتهى", "ملغي", "لم يحضر"];
 
 function ss() { return SpreadsheetApp.getActiveSpreadsheet(); }
@@ -44,12 +44,12 @@ function role(pin) {
 // ===== القراءة =====
 function all() {
   var s = qs(), n = s.getLastRow(); if (n < 2) return [];
-  var v = s.getRange(2, 1, n - 1, 15).getValues(), L = [];
+  var v = s.getRange(2, 1, n - 1, 17).getValues(), L = [];
   for (var i = 0; i < v.length; i++) {
     var x = v[i]; if (!x[0]) continue;
     L.push({ i: i + 2, no: txt(x[0]), kind: key(KIND, txt(x[2])), name: txt(x[3]), phone: txt(x[4]), size: Number(x[5]) || 1,
       zone: key(ZONE, txt(x[6])), date: txt(x[7]), time: hm(x[8]), st: txt(x[9]), table: txt(x[10]), t: Number(x[11]) || 0,
-      rt: Number(x[12]) || 0, cx: Number(x[13]) || 0, walk: x[14] ? 1 : 0 });
+      rt: Number(x[12]) || 0, cx: Number(x[13]) || 0, walk: x[14] ? 1 : 0, note: txt(x[15]), nt: Number(x[16]) || 0 });
   }
   return L;
 }
@@ -152,6 +152,14 @@ function doPost(e) {
       if (!m || ["ينتظر", "مؤكد", "جاهزة"].indexOf(m.st) < 0) return out({ ok: false });
       if (m.table) setTable(m.table, "free");
       qs().getRange(m.i, 10).setValue("ملغي"); qs().getRange(m.i, 14).setValue(Date.now());
+      return out({ ok: true });
+    }
+
+    // الزبون يرسل "أنا في الطريق" أو "بتأخر 10 دقايق"
+    if (d.action === "pnote") {
+      var k = mine(L, d.no, d.ph), notes = ["في الطريق", "بتأخر 10 دقايق"];
+      if (!k || notes.indexOf(d.note) < 0 || ["ينتظر", "مؤكد", "جاهزة"].indexOf(k.st) < 0) return out({ ok: false });
+      qs().getRange(k.i, 16, 1, 2).setValues([[d.note, Date.now()]]);
       return out({ ok: true });
     }
 

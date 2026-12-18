@@ -30,15 +30,15 @@ button{font:inherit;background:var(--acc);color:#fff;border:0;border-radius:12px
 .qr img,.qr canvas{width:180px!important;height:180px!important}
 .tbl{margin:14px auto 4px;background:var(--ink);color:#fff;border-radius:999px;padding:6px 22px;display:inline-block;font-weight:700;font-size:20px}
 .t2{font-size:13px;opacity:.75;margin-top:6px}
+.card.door{border:2px solid var(--ink)}.card.door .tbl{background:#a8875a}
 @media print{.bar{display:none}body{background:#fff}.sheet{grid-template-columns:repeat(2,1fr);padding:0;gap:10mm}.card{border:1.5px dashed #bbb}@page{size:A4;margin:12mm}}
 </style>
 </head>
 <body>
 <div class="bar">
-<h1>🔳 باركود الطاولات</h1>
-<p>اطبع البطاقات وحط كل وحدة على طاولتها. العميل يمسحها بجواله، وينفتح له المنيو ورقم طاولته مكتوب لحاله.</p>
+<h1>🔳 باركود الباب والطاولات</h1>
+<p>اطبع البطاقات: بطاقة <b>الباب</b> عند المدخل، يمسحها الزبون وينضم للطابور. وبطاقة لكل طاولة، يمسحها وينفتح له المنيو ويجهز قائمته للويتر.</p>
 <div class="ctl">
-<label>عدد الطاولات<input id="n" type="number" min="1" max="60" value="12"></label>
 <label>رابط الموقع<input id="u" value="https://ghadi3.github.io/sura-cafe/"></label>
 <button id="mk">تحديث</button>
 <button id="pr" style="background:var(--ink)">🖨 اطبع</button>
@@ -46,15 +46,18 @@ button{font:inherit;background:var(--acc);color:#fff;border:0;border-radius:12px
 </div>
 <div class="sheet" id="sheet"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="floor.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
-function make(){const n=Math.max(1,Math.min(60,+$('n').value||1));let u=$('u').value.trim()||location.href.replace(/qr\.html.*$/,'');if(!/\/$/.test(u)&&!/\.html$/.test(u))u+='/';
-$('sheet').innerHTML='';for(let i=1;i<=n;i++){const link=u+'?table='+i,c=document.createElement('div');c.className='card';
-c.innerHTML=`<div class="brand">سُر<span>ى</span></div><div class="t1">امسح واطلب من طاولتك</div><div class="qr"></div><div class="tbl">طاولة ${i}</div><div class="t2">وبيرن جوالك أول ما يجهز طلبك 🔔</div>`;
+// البطاقات: الباب أول، وبعدها طاولات الخريطة (من لوحة سُرى ← الجلسات)
+function make(){let u=$('u').value.trim()||location.href.replace(/qr\.html.*$/,'');if(!/\/$/.test(u)&&!/\.html$/.test(u))u+='/';
+const cards=[{link:u+'reserve.html?door=1',t1:'امسح وانضم للطابور',tag:'🚪 المدخل',t2:'اعرف كم قبلك، وجوالك يرن لما تجهز طاولتك 🔔'}].concat(TABLES.map(t=>({link:u+'?table='+t.id,t1:'امسح وتصفح المنيو',tag:'طاولة '+t.id,t2:'جهّز قائمتك، والويتر يسجل طلبك ☕'})));
+$('sheet').innerHTML='';cards.forEach((k,i)=>{const link=k.link,c=document.createElement('div');c.className='card'+(i?'':' door');
+c.innerHTML=`<div class="brand">سُر<span>ى</span></div><div class="t1">${k.t1}</div><div class="qr"></div><div class="tbl">${k.tag}</div><div class="t2">${k.t2}</div>`;
 $('sheet').append(c);const q=c.querySelector('.qr');
 if(window.QRCode){new QRCode(q,{text:link,width:360,height:360,colorDark:'#2a1a12',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});q.title=link}
-else{const im=new Image();im.alt='باركود طاولة '+i;im.src='https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=0&data='+encodeURIComponent(link);q.append(im)}}}
+else{const im=new Image();im.alt='باركود '+k.tag;im.src='https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=0&data='+encodeURIComponent(link);q.append(im)}})}
 $('mk').onclick=make;$('pr').onclick=()=>print();make();
 }
 </script>
