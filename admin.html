@@ -179,7 +179,7 @@ input[type=range]{width:100%;accent-color:var(--ink)}
 .fwrap{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:6px;touch-action:none;user-select:none}
 .floor{width:100%;height:auto;display:block}.floor .room{stroke:var(--line);stroke-width:1.5}.floor .out{stroke:var(--line);stroke-width:1.5;stroke-dasharray:6 6}
 .floor .lb{fill:var(--mut);font-size:11px}.floor .tn{font-size:14px;font-weight:700;fill:var(--ink)}.floor .ts{font-size:10px;fill:var(--ink);opacity:.7}
-.floor .tb{cursor:grab}.floor .tb.me rect{stroke:var(--ink);stroke-width:3}.floor .tb.me text{fill:#fff}
+.floor .tb{cursor:grab}.floor .gl{stroke:#e8603c;stroke-width:1.5;stroke-dasharray:4 3}.floor .tb.me rect{stroke:var(--ink);stroke-width:3}.floor .tb.me text{fill:#fff}
 .frow{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
 .frow .add{margin:0;flex:1}
 .tedit{margin-top:12px;border:1.5px solid var(--acc);border-radius:16px;padding:12px;background:#fff}
@@ -261,13 +261,23 @@ function bindFloor(){const f=FL(),svg=$('fwrap').querySelector('svg');
 const sp=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())};
 let drag=null;
 svg.addEventListener('pointerdown',e=>{const g=e.target.closest('.tb');if(!g)return;const t=f.tables.find(x=>x.id===g.dataset.t);if(!t)return;const p=sp(e);drag={t,g,dx:p.x-t.x,dy:p.y-t.y,moved:false};svg.setPointerCapture(e.pointerId);e.preventDefault()});
-svg.addEventListener('pointermove',e=>{if(!drag)return;const p=sp(e),t=drag.t;const nx=Math.round(Math.min(356-t.w,Math.max(4,p.x-drag.dx))/2)*2,ny=Math.round(Math.min(436-t.h,Math.max(4,p.y-drag.dy))/2)*2;
-if(Math.abs(nx-t.x)+Math.abs(ny-t.y)<2)return;drag.moved=true;const ox=nx-t.x,oy=ny-t.y;t.x=nx;t.y=ny;
+// علامات الترتيب: شبكة نقاط، والطاولة تلقط على خط طاولة ثانية (بداية، وسط، نهاية) ويطلع خط إرشاد
+svg.insertAdjacentHTML('afterbegin','<defs><pattern id="gd" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1.2" fill="#d6c3a6"/></pattern></defs><rect width="360" height="440" fill="url(#gd)"/>');
+svg.insertAdjacentHTML('beforeend','<g id="guides"></g>');
+const snap=(v,cands)=>{let best=null;for(const c of cands){const d=Math.abs(v-c.v);if(d<7&&(!best||d<best.d))best={...c,d}}return best};
+svg.addEventListener('pointermove',e=>{if(!drag)return;const p=sp(e),t=drag.t;let nx=Math.min(356-t.w,Math.max(4,p.x-drag.dx)),ny=Math.min(436-t.h,Math.max(4,p.y-drag.dy));
+const others=f.tables.filter(o=>o!==t),cx=[],cy=[];
+others.forEach(o=>{cx.push({v:o.x,g:o.x},{v:o.x+o.w/2-t.w/2,g:o.x+o.w/2},{v:o.x+o.w-t.w,g:o.x+o.w},{v:o.x+o.w+16,g:o.x+o.w+8},{v:o.x-16-t.w,g:o.x-8});
+cy.push({v:o.y,g:o.y},{v:o.y+o.h/2-t.h/2,g:o.y+o.h/2},{v:o.y+o.h-t.h,g:o.y+o.h},{v:o.y+o.h+16,g:o.y+o.h+8},{v:o.y-16-t.h,g:o.y-8})});
+const sx=snap(nx,cx),sy=snap(ny,cy);nx=sx?sx.v:Math.round(nx/10)*10;ny=sy?sy.v:Math.round(ny/10)*10;
+nx=Math.min(356-t.w,Math.max(4,nx));ny=Math.min(436-t.h,Math.max(4,ny));
+$('guides').innerHTML=(sx?`<line x1="${sx.g}" y1="0" x2="${sx.g}" y2="440" class="gl"/>`:'')+(sy?`<line x1="0" y1="${sy.g}" x2="360" y2="${sy.g}" class="gl"/>`:'');
+if(Math.abs(nx-t.x)+Math.abs(ny-t.y)<1)return;drag.moved=true;const ox=nx-t.x,oy=ny-t.y;t.x=nx;t.y=ny;
 drag.g.querySelectorAll('rect,text').forEach(el=>{el.setAttribute('x',+el.getAttribute('x')+ox);el.setAttribute('y',+el.getAttribute('y')+oy)})});
 svg.addEventListener('pointerup',()=>{if(!drag)return;const d=drag;drag=null;selT=d.t.id;if(d.moved)save('انحفظت الخريطة ✓');drawFloor()});
 $('addt').onclick=()=>{const z=$('nz').value,pre=ZP[z];let n=1;while(f.tables.some(x=>x.id===pre+n))n++;const d=dims(4,1);
-let spot=null;for(let y=40;y<=380&&!spot;y+=60)for(let x=20;x<=280&&!spot;x+=70){if(!f.tables.some(o=>x<o.x+o.w+8&&x+d.w+8>o.x&&y<o.y+o.h+8&&y+d.h+8>o.y))spot={x,y}}
-spot=spot||{x:20,y:20};f.tables.push({id:pre+n,zone:z,seats:4,round:1,...d,...spot});selT=pre+n;save('انضافت طاولة ✓');drawFloor()};
+let spot=null;for(const m of [12,4])for(let y=20;y<=436-d.h&&!spot;y+=10)for(let x=10;x<=356-d.w&&!spot;x+=10){if(!f.tables.some(o=>x<o.x+o.w+m&&x+d.w+m>o.x&&y<o.y+o.h+m&&y+d.h+m>o.y))spot={x,y}}
+spot=spot||{x:150,y:400-d.h};f.tables.push({id:pre+n,zone:z,seats:4,round:1,...d,...spot});selT=pre+n;save('انضافت طاولة ✓');drawFloor()};
 const t=f.tables.find(x=>x.id===selT);if(t){
 $('tz').onchange=e=>{t.zone=e.target.value;save();drawFloor()};
 const seats=n=>{t.seats=Math.min(20,Math.max(1,n));Object.assign(t,dims(t.seats,t.round));t.x=Math.min(t.x,356-t.w);t.y=Math.min(t.y,436-t.h);save();drawFloor()};
