@@ -1,0 +1,186 @@
+// نظام سُرى - الإصدار 4
+// حجز الطاولات + الطابور + شاشة الاستقبال + لوحة سُرى (الإعدادات والصور)
+// السكربت يعرف شيته لحاله (الشيت اللي فتحته منه)
+
+// ===== الرموز: اكتبها قبل النشر =====
+var OWNER_PIN = "";   // رمزك أنت (المالك): يفتح كل شي. مثال: "4826"
+var STAFF_PIN = "";   // رمز الاستقبال: الطابور والحجوزات والطاولات بس. مثال: "7310"
+// رمز التجربة: تعطيه بس لمن يكلمك ويبي يجرب. يشوف الاستقبال ويحركه، والأسماء والجوالات مخفية،
+// وتعديلاته على الأسعار والعروض تبان على جهازه بس. غيّره كل فترة. وفاضي "" = ما فيه تجربة (مثل نسخ العملاء)
+var DEMO_PIN = "";
+
+// ===== إعدادات المحل =====
+// الطاولات: الرقم ونوع الجلسة وعدد الكراسي (لازم تطابق floor.js في الموقع)
+var TABLES = [["W1","win",2],["W2","win",2],["W3","win",2],["T1","in",4],["T2","in",4],["T3","in",4],["T4","in",6],
+  ["F1","fam",6],["F2","fam",8],["O1","out",4],["O2","out",4],["O3","out",6]];
+var KIND = { q: "طابور", b: "حجز" };
+var ZONE = { "in": "داخلي", win: "بجنب الشباك", fam: "عائلي", out: "خارجي" };
+var HEAD = ["الرقم", "وقت التسجيل", "النوع", "الاسم", "الجوال", "العدد", "الجلسة", "التاريخ", "الوقت", "الحالة", "الطاولة", "t", "جاهزة", "ألغى بنفسه", "عند الباب"];
+var STS = ["ينتظر", "مؤكد", "جاهزة", "جلس", "انتهى", "ملغي", "لم يحضر"];
+
+function ss() { return SpreadsheetApp.getActiveSpreadsheet(); }
+function named(n) { return ss().getSheetByName(n) || ss().insertSheet(n); }
+function qs() { var s = named("الطابور والحجوزات"); if (s.getLastRow() === 0) { s.appendRow(HEAD); s.setFrozenRows(1); } return s; }
+function ts() { var s = named("الطاولات"); if (s.getLastRow() === 0) { s.appendRow(["الطاولة", "الحالة"]); TABLES.forEach(function (t) { s.appendRow([t[0], "فاضية"]); }); } return s; }
+function cfgSheet() { return named("إعدادات اللوحة"); }
+function out(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+function clean(v, n) { var s = String(v == null ? "" : v).slice(0, n || 200); if (/^[=+\-@]/.test(s)) s = "'" + s; return s; }
+function txt(v) { return v instanceof Date ? Utilities.formatDate(v, ss().getSpreadsheetTimeZone(), "yyyy-MM-dd") : String(v == null ? "" : v).replace(/^'/, ""); }
+function hm(v) { return v instanceof Date ? Utilities.formatDate(v, ss().getSpreadsheetTimeZone(), "HH:mm") : String(v == null ? "" : v).replace(/^'/, ""); }
+function today(off) { var d = new Date(); d.setDate(d.getDate() + (off || 0)); return Utilities.formatDate(d, ss().getSpreadsheetTimeZone(), "yyyy-MM-dd"); }
+function key(obj, val) { for (var k in obj) if (obj[k] === val) return k; return val; }
+
+function role(pin) {
+  pin = String(pin || "");
+  if (!pin) return null;
+  if (DEMO_PIN && pin === DEMO_PIN) return "demo";
+  if (OWNER_PIN && pin === OWNER_PIN) return "owner";
+  if (STAFF_PIN && pin === STAFF_PIN) return "staff";
+  return null;
+}
+
+// ===== القراءة =====
+function all() {
+  var s = qs(), n = s.getLastRow(); if (n < 2) return [];
+  var v = s.getRange(2, 1, n - 1, 15).getValues(), L = [];
+  for (var i = 0; i < v.length; i++) {
+    var x = v[i]; if (!x[0]) continue;
+    L.push({ i: i + 2, no: txt(x[0]), kind: key(KIND, txt(x[2])), name: txt(x[3]), phone: txt(x[4]), size: Number(x[5]) || 1,
+      zone: key(ZONE, txt(x[6])), date: txt(x[7]), time: hm(x[8]), st: txt(x[9]), table: txt(x[10]), t: Number(x[11]) || 0,
+      rt: Number(x[12]) || 0, cx: Number(x[13]) || 0, walk: x[14] ? 1 : 0 });
+  }
+  return L;
+}
+function tables() {
+  var s = ts(), v = s.getRange(2, 1, Math.max(1, s.getLastRow() - 1), 2).getValues(), o = {};
+  for (var i = 0; i < v.length; i++) { var st = v[i][1]; if (st === "مشغولة") o[v[i][0]] = "busy"; else if (st === "محجوزة") o[v[i][0]] = "held"; }
+  return o;
+}
+function setTable(id, st) {
+  if (!id) return;
+  var s = ts(), v = s.getRange(2, 1, s.getLastRow() - 1, 1).getValues();
+  for (var i = 0; i < v.length; i++) if (v[i][0] === id) { s.getRange(i + 2, 2).setValue(st === "busy" ? "مشغولة" : st === "held" ? "محجوزة" : "فاضية"); return; }
+}
+function active(e) { return ["ينتظر", "مؤكد", "جاهزة", "جلس"].indexOf(e.st) >= 0 && e.date >= today(-1); }
+// نسخة عامة بدون اسم ولا جوال: تكفي لحساب "كم قبلك" والأوقات المحجوزة
+function pub(e) { return { no: e.no, kind: e.kind, size: e.size, zone: e.zone, date: e.date, time: e.time, st: e.st, table: e.st === "جاهزة" || e.st === "جلس" ? e.table : "", t: e.t, name: "", phone: "" }; }
+function full(e) { var c = {}; for (var k in e) if (k !== "i") c[k] = e[k]; return c; }
+function mine(L, no, ph) { for (var i = 0; i < L.length; i++) if (L[i].no === no && L[i].phone.slice(-4) === String(ph || "")) return L[i]; return null; }
+
+function doGet(e) {
+  var p = (e && e.parameter) || {}, a = p.action || "";
+  if (!a) return ContentService.createTextOutput("نظام سُرى شغال ✓ v4");
+
+  if (a === "cfg") {
+    var c = String(cfgSheet().getRange("A1").getValue() || "{}"), cfg = {};
+    try { cfg = JSON.parse(c); } catch (x) {}
+    return out({ ok: true, cfg: cfg });
+  }
+  // صفحة الحجز: الانتظار الحين والطاولات (بدون أسماء)
+  if (a === "live") return out({ ok: true, list: all().filter(active).map(pub), tables: tables() });
+  // تذكرة الزبون: برقمه وآخر 4 أرقام من جواله
+  if (a === "ticket") {
+    var L = all(), m = mine(L, p.no, p.ph);
+    if (!m) return out({ ok: false });
+    return out({ ok: true, e: full(m), list: L.filter(active).map(pub), tables: tables() });
+  }
+
+  // من هنا وتحت: للمالك والاستقبال
+  var rl = role(p.pin);
+  if (!rl) return out({ ok: false, err: "pin" });
+  if (a === "role") return out({ ok: true, role: rl });
+  if (a === "host") {
+    var H = all().filter(function (x) { return x.date >= today(-1) || active(x); }).map(full);
+    if (rl === "demo") H.forEach(function (x) { x.name = String(x.name).split(" ")[0]; x.phone = x.phone ? "05•••••" + x.phone.slice(-2) : ""; });
+    return out({ ok: true, role: rl, list: H, tables: tables() });
+  }
+  return out({ ok: false });
+}
+
+function doPost(e) {
+  var lock = LockService.getScriptLock(); lock.waitLock(15000);
+  try {
+    var d = JSON.parse(e.postData.contents), rl = role(d.pin);
+
+    // لوحة سُرى: حفظ الإعدادات ورفع صور الأصناف (للمالك فقط)
+    if (d.action === "setcfg") {
+      if (rl !== "owner") return out({ ok: false, err: "pin" });
+      var j = JSON.stringify(d.cfg || {});
+      if (j.length > 45000) return out({ ok: false, err: "big" });
+      cfgSheet().getRange("A1").setValue(j); cfgSheet().getRange("A2").setValue(new Date());
+      return out({ ok: true });
+    }
+    if (d.action === "img") {
+      if (rl !== "owner") return out({ ok: false, err: "pin" });
+      var b64 = String(d.data || "").split(",")[1];
+      if (!b64 || b64.length > 2000000) return out({ ok: false, err: "img" });
+      var it = DriveApp.getFoldersByName("صور أصناف سُرى");
+      var folder = it.hasNext() ? it.next() : DriveApp.createFolder("صور أصناف سُرى");
+      var file = folder.createFile(Utilities.newBlob(Utilities.base64Decode(b64), "image/jpeg", "item-" + Date.now() + ".jpg"));
+      file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+      return out({ ok: true, url: "https://drive.google.com/thumbnail?id=" + file.getId() + "&sz=w900" });
+    }
+
+    var L = all();
+
+    // تسجيل في الطابور أو حجز بموعد (من الموقع، أو من الاستقبال للي عند الباب)
+    if (d.action === "join") {
+      var x = d.e || {}, staff = !!d.staff;
+      if (staff && !rl) return out({ ok: false, err: "pin" });
+      if (x.kind !== "q" && x.kind !== "b") return out({ ok: false, err: "bad" });
+      if (!ZONE[x.zone] || !(x.size >= 1 && x.size <= 10)) return out({ ok: false, err: "bad" });
+      if (!staff && !/^05\d{8}$/.test(String(x.phone))) return out({ ok: false, err: "bad" });
+      var date = x.kind === "b" ? String(x.date) : today(0), time = x.kind === "b" ? String(x.time) : "";
+      if (x.kind === "b") {
+        if (!/^\d{4}-\d\d-\d\d$/.test(date) || !/^\d\d:\d\d$/.test(time) || date < today(0)) return out({ ok: false, err: "bad" });
+        var mm = function (s) { return +s.slice(0, 2) * 60 + +s.slice(3); };
+        var fit = TABLES.filter(function (t) { return t[1] === x.zone && t[2] >= x.size; }).length;
+        var used = L.filter(function (o) { return o.kind === "b" && o.zone === x.zone && o.date === date && ["ملغي", "لم يحضر", "انتهى"].indexOf(o.st) < 0 && Math.abs(mm(o.time) - mm(time)) < 90; }).length;
+        if (used >= fit) return out({ ok: false, err: "full" });
+      }
+      var pre = x.kind === "q" ? "Q-" : "B-", no = "";
+      do { no = pre + (100 + Math.floor(Math.random() * 900)); } while (L.some(function (o) { return o.no === no; }));
+      qs().appendRow([no, new Date(), KIND[x.kind], clean(x.name, 60), "'" + clean(x.phone, 10), Number(x.size), ZONE[x.zone],
+        "'" + date, "'" + time, x.kind === "q" ? "ينتظر" : "مؤكد", "", Date.now(), "", "", staff ? "نعم" : ""]);
+      if (DEMO_PIN) cleanOld();
+      return out({ ok: true, no: no });
+    }
+
+    // الزبون يلغي من تذكرته
+    if (d.action === "pcancel") {
+      var m = mine(L, d.no, d.ph);
+      if (!m || ["ينتظر", "مؤكد", "جاهزة"].indexOf(m.st) < 0) return out({ ok: false });
+      if (m.table) setTable(m.table, "free");
+      qs().getRange(m.i, 10).setValue("ملغي"); qs().getRange(m.i, 14).setValue(Date.now());
+      return out({ ok: true });
+    }
+
+    // الاستقبال
+    if (!rl) return out({ ok: false, err: "pin" });
+    if (d.action === "table") { setTable(String(d.id), d.st); return out({ ok: true }); }
+    if (d.action === "set") {
+      var r = null; for (var i = 0; i < L.length; i++) if (L[i].no === d.no) r = L[i];
+      if (!r) return out({ ok: false });
+      var s = qs();
+      if (d.st === "back") { if (r.table) setTable(r.table, "free"); s.getRange(r.i, 10, 1, 2).setValues([[r.kind === "q" ? "ينتظر" : "مؤكد", ""]]); return out({ ok: true }); }
+      if (STS.indexOf(d.st) < 0) return out({ ok: false });
+      if (d.st === "جاهزة") { var tb = String(d.table || ""); setTable(tb, "held"); s.getRange(r.i, 10, 1, 2).setValues([["جاهزة", tb]]); s.getRange(r.i, 13).setValue(Date.now()); return out({ ok: true }); }
+      if (d.st === "جلس") setTable(r.table, "busy");
+      if (["انتهى", "ملغي", "لم يحضر"].indexOf(d.st) >= 0 && r.table) setTable(r.table, "free");
+      s.getRange(r.i, 10).setValue(d.st);
+      return out({ ok: true });
+    }
+    return out({ ok: false });
+  } catch (err) {
+    return out({ ok: false, err: String(err) });
+  } finally { lock.releaseLock(); }
+}
+
+// نسخة التجربة بس: تمسح اللي تاريخه فات بأكثر من يومين، عشان الشيت يبقى نظيف
+function cleanOld() {
+  var s = qs(), L = all(), lim = today(-2);
+  for (var i = L.length - 1; i >= 0; i--) if (L[i].date && L[i].date < lim) s.deleteRow(L[i].i);
+}
+
+// شغّل هذي مرة وحدة من المحرر عشان توافق على الصلاحيات (درايف لصور الأصناف)
+function authorizeOnce() { DriveApp.getRootFolder(); qs(); ts(); cfgSheet(); }

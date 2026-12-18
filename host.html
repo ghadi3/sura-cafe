@@ -137,7 +137,7 @@ async function sync(){if(Q_API){try{const j=await qGet({action:'host',pin:PIN});
 addEventListener('storage',e=>{if(e.key===QLS&&!Q_API)sync()});
 
 $('snd').onclick=()=>{sound=!sound;$('snd').setAttribute('aria-pressed',sound);$('snd').textContent=sound?'🔔 الصوت':'🔕 الصوت';if(sound)beep()};
-$('out').onclick=()=>{sessionStorage.removeItem('sura-host');location.reload()};
+$('out').onclick=()=>{['sura-host','sura-adm-in','sura-adm-pin','sura-adm-demo'].forEach(k=>sessionStorage.removeItem(k));try{localStorage.removeItem('sura-admin');localStorage.removeItem('sura-admin-demo')}catch(e){}location.href='admin.html'};
 async function enter(p){$('perr').textContent='';
 if(Q_API){let j={};try{j=await qGet({action:'role',pin:p})}catch(x){$('perr').textContent='ما قدرنا نتصل، تأكد من النت';return}if(!j.ok){$('perr').textContent='الرمز غلط';return}if(j.role==='demo'){$('demoN').hidden=false;$('demoN').textContent='وضع التجربة: هذي حجوزات حقيقية من الموقع، حرّكها وشوف كيف تتغير عند الزبون. الجوالات مخفية.'}}
 else if(p!=='1234'){$('perr').textContent='الرمز غلط';return}
@@ -148,7 +148,9 @@ try{await navigator.wakeLock.request('screen')}catch(x){}
 $('gate').hidden=true;$('app').hidden=false;sync();setInterval(sync,4000);setInterval(draw,60000)}
 if(Q_API)$('phint').textContent='';
 $('gate').onsubmit=e=>{e.preventDefault();enter($('pin').value.trim())};
-let sv='';try{sv=sessionStorage.getItem('sura-host')||''}catch(e){}if(sv)enter(sv);
+// جاي من لوحة سُرى: يدخل على طول بنفس الرمز
+let sv='';try{sv=sessionStorage.getItem('sura-host')||sessionStorage.getItem('sura-adm-pin')||''}catch(e){}if(sv)enter(sv);
+try{if(sessionStorage.getItem('sura-adm-in')){const a=document.createElement('a');a.className='hb';a.href='admin.html?tab=items';a.textContent='⚙️ لوحة سُرى';$('snd').before(a)}}catch(e){}
 }
 </script>
 </body>

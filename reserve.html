@@ -110,7 +110,9 @@ let D=qLoad(),actx,wl,ringT,lastSt=null,alerts=false;
 // ===== الصفحة الأولى: اختيار الطابور أو الحجز =====
 function liveHtml(){return ZONES.map(z=>{const a=D.list.filter(x=>x.kind==='q'&&x.st==='ينتظر'&&x.zone===z.id).length,w=waitFor(D,z.id,2,a);
 return `<div><small>${z.icon} ${z.name}</small><b>${w===0?'فاضي':a?`قبلك ${a}`:'—'}</b><small>${w?`~${w} د`:'&nbsp;'}</small></div>`}).join('')}
-function form(){
+// مغلقين اليوم (من لوحة سُرى)
+const CFG=(()=>{try{return JSON.parse(localStorage.getItem(localStorage.getItem('sura-admin-demo')==='1'?'sura-admin':'sura-cfg'))||{}}catch(e){return {}}})();
+function form(){if(CFG.closed){$('main').innerHTML=`<div class="hd"><h1>مغلقين اليوم</h1><p>${esc(CFG.closedMsg||'نشوفكم بكرة إن شاء الله 🌙')}</p></div><a class="go" style="display:grid;place-items:center;text-decoration:none" href="./">رجوع للموقع</a>`;return}
 const days=[];for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()+i);days.push(qymd(d))}
 if(F.mode==='b'&&!F.date)F.date=days[0];
 const zs=ZONES.map(z=>{const fit=TABLES.filter(t=>t.zone===z.id&&t.seats>=F.size);let av='';
@@ -136,10 +138,12 @@ ${F.mode==='b'?`<div class="card"><h4>متى؟</h4><div class="days" id="days">$
 <label class="fl"><span>رقم الجوال</span><input id="fp" type="tel" inputmode="tel" dir="ltr" placeholder="05xxxxxxxx" autocomplete="tel" required></label>
 <p class="err" id="err" role="alert"></p>
 <button class="go">${F.mode==='q'?'سجّلني في الطابور':'أكّد الحجز'}</button></form>
-${mine().length?`<p class="demo">عندك حجز؟ <a href="?t=${mine()[0].no}&ph=${mine()[0].phone.slice(-4)}">افتح تذكرتك</a></p>`:''}
+${mine().length?`<p class="demo">عندك حجز؟ <a href="?t=${mine()[0].no}&ph=${mine()[0].ph}">افتح تذكرتك</a></p>`:''}
 ${Q_API?'':'<p class="demo">نموذج تجريبي: الحجز يتحفظ على هالجهاز. افتح <a href="host.html" target="_blank">شاشة الاستقبال</a> من نفس الجهاز وجهّز طاولتك، وشوف كيف يرن.</p>'}`;
 bind()}
-function mine(){let m=[];try{m=JSON.parse(localStorage.getItem('sura-myq'))||[]}catch(e){}return m.map(no=>D.list.find(x=>x.no===no)).filter(x=>x&&!['ملغي','انتهى','لم يحضر'].includes(x.st))}
+// تذاكري: الرقم وآخر 4 أرقام من الجوال، محفوظة في جوال الزبون
+function myq(){let m=[];try{m=JSON.parse(localStorage.getItem('sura-myq'))||[]}catch(e){}return m.filter(x=>x&&x.no)}
+function mine(){return myq().filter(m=>{const x=D.list.find(y=>y.no===m.no);return x&&!['ملغي','انتهى','لم يحضر'].includes(x.st)})}
 function bind(){
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{F.mode=b.dataset.m;F.time=null;form()});
 $('sm').onclick=()=>{if(F.size>1){F.size--;form()}};$('sp').onclick=()=>{if(F.size<10){F.size++;form()}};
@@ -154,7 +158,7 @@ if(!/^05\d{8}$/.test(ph)){$('fp').focus();return $('err').textContent='رقم ا
 const e2={no:(F.mode==='q'?'Q-':'B-')+(100+Math.floor(Date.now()/1000)%900),kind:F.mode,name:nm,phone:ph,size:F.size,zone:F.zone,date:F.mode==='b'?F.date:qymd(new Date()),time:F.mode==='b'?F.time:'',st:F.mode==='q'?'ينتظر':'مؤكد',table:'',t:Date.now()};
 if(Q_API){try{const j=await qPost({action:'join',e:e2});if(!j.ok)return $('err').textContent=j.err==='full'?'انحجز هالوقت قبل شوي، اختر وقت ثاني':'ما قدرنا نسجلك، جرّب مرة ثانية';e2.no=j.no||e2.no}catch(x){return $('err').textContent='تأكد من النت وجرّب مرة ثانية'}}
 D=qLoad();D.list.push(e2);qSave(D);
-let m=[];try{m=JSON.parse(localStorage.getItem('sura-myq'))||[]}catch(x){}m.unshift(e2.no);try{localStorage.setItem('sura-myq',JSON.stringify(m.slice(0,5)))}catch(x){}
+const m=myq();m.unshift({no:e2.no,ph:ph.slice(-4)});try{localStorage.setItem('sura-myq',JSON.stringify(m.slice(0,5)))}catch(x){}
 history.replaceState(null,'',`?t=${e2.no}&ph=${ph.slice(-4)}`);tno=e2.no;tph=ph.slice(-4);wake0();ticket()}}
 
 // ===== التذكرة: حالتك لحظة بلحظة =====
@@ -166,7 +170,7 @@ $('rgOk').onclick=stopRing;
 function ticket(){const e=D.list.find(x=>x.no===tno);if(!e||e.phone.slice(-4)!==tph){tno='';history.replaceState(null,'',location.pathname);return form()}
 const z=zoneOf(e.zone);if(e.st==='جاهزة'&&lastSt&&lastSt!=='جاهزة')ring(e);lastSt=e.st;
 let top='';
-if(e.kind==='q'&&e.st==='ينتظر'){const a=aheadOf(D,e),w=waitFor(D,e.zone,e.size,a);top=`<div class="no">تذكرة ${e.no}</div><h2>أنت في الطابور</h2><div class="big">${a?a:'🎉'}</div><div>${a?'مجموعات قبلك':'أنت التالي'}</div><span class="pill">⏳ تقريبًا ${w||5} دقيقة</span>
+if(e.kind==='q'&&e.st==='ينتظر'){const a=aheadOf(D,e),w=waitFor(D,e.zone,e.size,a);top=`<div class="no">تذكرة ${e.no}</div><h2>أنت في الطابور</h2><div class="big">${a?a:'🎉'}</div><div>${a?'مجموعات قبلك':'أنت التالي'}</div><span class="pill">${w?`⏳ تقريبًا ${w} دقيقة`:'✨ طاولتك قريبة، نجهزها لك'}</span>
 ${alerts?'<p class="note">🔔 التنبيه شغّال: خلّ الصفحة مفتوحة، وبيرن جوالك أول ما تجهز طاولتك.</p>':'<button class="go" id="al" style="margin-top:12px">🔔 نبّهني لما تجهز طاولتي</button>'}`}
 else if(e.st==='جاهزة')top=`<div class="no">تذكرة ${e.no}</div><h2>طاولتك جاهزة!</h2><div class="big" style="color:var(--acc)">${e.table}</div><div>تفضّل للاستقبال، وطاولتك منوّرة في الخريطة</div>`;
 else if(e.st==='جلس')top=`<h2>بالعافية 🌿</h2><p class="note">جالس في طاولة ${e.table}. تقدر تتصفح المنيو وتجهز قائمتك للويتر.</p><a class="go" style="display:grid;place-items:center;text-decoration:none;margin-top:12px" href="./#menu">افتح المنيو</a>`;
@@ -181,7 +185,7 @@ $('al')&&($('al').onclick=()=>{wake0();ticket()});
 $('cx')&&($('cx').onclick=async()=>{if(!confirm('متأكد تبي تلغي؟'))return;if(Q_API)qPost({action:'pcancel',no:e.no,ph:tph}).catch(()=>{});D=qLoad();const x=D.list.find(y=>y.no===e.no);if(x){x.st='ملغي';x.cx=Date.now()}qSave(D);ticket()})}
 
 // التحديث: من النظام كل 4 ثواني، أو من الجهاز نفسه
-async function refresh(){if(Q_API){try{const j=await qGet(tno?{action:'ticket',no:tno,ph:tph}:{action:'live'});if(j.ok){const L=qLoad();L.tables=j.tables||{};if(j.list)L.list=j.list.concat(L.list.filter(x=>!j.list.some(y=>y.no===x.no)));if(j.e){const i=L.list.findIndex(x=>x.no===j.e.no);if(i>=0)L.list[i]=j.e;else L.list.push(j.e)}qSave(L)}}catch(e){}}
+async function refresh(){if(Q_API){try{const j=await qGet(tno?{action:'ticket',no:tno,ph:tph}:{action:'live'});if(j.ok){const L={tables:j.tables||{},list:j.list||[]};if(j.e){const i=L.list.findIndex(x=>x.no===j.e.no);if(i>=0)L.list[i]=j.e;else L.list.push(j.e)}qSave(L)}}catch(e){}}
 const was=JSON.stringify(D);D=qLoad();if(JSON.stringify(D)===was)return;if(tno)ticket();else if(!document.activeElement||document.activeElement.tagName!=='INPUT')form()}
 addEventListener('storage',e=>{if(e.key===QLS)refresh()});setInterval(refresh,4000);
 try{const m=localStorage.getItem('sura-mode');if(m)document.documentElement.dataset.mode=m}catch(e){}

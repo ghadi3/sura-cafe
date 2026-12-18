@@ -124,7 +124,7 @@ input[type=range]{width:100%;accent-color:var(--ink)}
 <header>
   <div class="hrow"><h1>لوحة سُرى</h1><a class="view" href="qr.html" target="_blank" id="qrl">🔳 الباركود</a><a class="view" href="./" target="_blank">الموقع ↗</a><button class="view" id="out" style="cursor:pointer">خروج</button></div>
   <div class="demo">نموذج تجريبي: التعديلات تبان على هذا الجهاز بس</div>
-  <nav class="tabs" id="tabs"><button data-tab="orders">🧾 الطلبات</button><button data-tab="items" class="on">🍰 الأصناف</button><button data-tab="offers">🔥 العروض</button><button data-tab="season">🌙 الموسم</button></nav>
+  <nav class="tabs" id="tabs"><button data-tab="orders">🪑 الاستقبال</button><button data-tab="items" class="on">🍰 الأصناف</button><button data-tab="offers">🔥 العروض</button><button data-tab="season">🌙 الموسم</button></nav>
 </header>
 <main>
   <section id="items"></section>
@@ -137,7 +137,7 @@ input[type=range]{width:100%;accent-color:var(--ink)}
       <label class="fl"><span>ينتهي بتاريخ (اختياري)</span><input class="in" type="date" id="ountil"></label>
       <div class="prev" id="oprev" hidden></div>
     </div>
-    <div class="card">
+    <div class="card" hidden>
       <h2>أكواد الخصم</h2>
       <div class="sub">الزبون يكتب الكود في السلة وينزل الخصم من المجموع. الأكواد ما تتأثر بحروف كبيرة أو صغيرة.</div>
       <div id="codes"></div>
@@ -163,7 +163,7 @@ input[type=range]{width:100%;accent-color:var(--ink)}
       <button class="reset" id="hreset" style="margin-top:6px">↺ رجّع العبارة للأصل</button>
     </div>
     <div class="card">
-      <div class="line"><div><h2>مغلقين اليوم</h2><div class="sub" style="margin:0">يطلع تنبيه للزباين ويوقف الطلبات</div></div><label class="sw"><input type="checkbox" id="closed"><span></span></label></div>
+      <div class="line"><div><h2>مغلقين اليوم</h2><div class="sub" style="margin:0">يطلع تنبيه للزباين ويوقف الحجز</div></div><label class="sw"><input type="checkbox" id="closed"><span></span></label></div>
       <label class="fl"><span>رسالة التنبيه (اختياري)</span><input class="in" id="cmsg" maxlength="90" placeholder="مغلقين اليوم 🙏 تقدر تتصفح المنيو، ونشوفك بكرة"></label>
     </div>
     <button class="reset" id="reset">↺ رجّع كل الإعدادات للأصل</button>
@@ -204,9 +204,9 @@ $('out').onclick=()=>{['sura-adm-in','sura-adm-pin','sura-adm-demo'].forEach(k=>
 
 async function start(){
   $('login').hidden=true;$('app').hidden=false;ROLE=sessionStorage.getItem('sura-adm-in')==='staff'?'staff':'owner';document.body.classList.toggle('staff',ROLE==='staff');
-  if(!DEMO())document.querySelector('.demo').textContent=ROLE==='staff'?'دخول الكاشير: الطلبات بس':'متصل بنظامك ✓ التعديلات تبان عند كل الزباين';
-  else if(ROLE==='staff')document.querySelector('.demo').textContent='تجربة · دخول الكاشير: الطلبات بس';
-  const want=new URLSearchParams(location.search).get('tab');if(ROLE==='staff'||!want){location.replace('cashier.html?embed=1');return}
+  if(!DEMO())document.querySelector('.demo').textContent=ROLE==='staff'?'دخول الاستقبال: الحجوزات والطاولات بس':'متصل بنظامك ✓ التعديلات تبان عند كل الزباين';
+  else if(ROLE==='staff')document.querySelector('.demo').textContent='تجربة · دخول الاستقبال: الحجوزات والطاولات بس';
+  const want=new URLSearchParams(location.search).get('tab');if(ROLE==='staff'||!want){location.replace('host.html');return}
   const tb=document.querySelector(`#tabs [data-tab="${want}"]`);if(tb)tb.click();
   if(!DEMO()){try{const j=await(await fetch(API+'?action=cfg',{cache:'no-store'})).json();if(j.ok)A=norm(j.cfg)}catch(e){toast('ما قدرنا نجيب إعداداتك، تأكد من النت',true)}}
   else{try{A=norm(JSON.parse(localStorage.getItem(KEY)))}catch(e){}}
@@ -215,7 +215,7 @@ async function start(){
   drawItems();drawOffers();drawSeason();drawHero();
 }
 // التبويبات
-$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.tab;if(t==='orders'){location.href='cashier.html?embed=1';return}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.tab;if(t==='orders'){location.href='host.html';return}
   document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));['items','offers','season'].forEach(id=>$(id).hidden=id!==t);history.replaceState(null,'','?tab='+t);scrollTo(0,0)};
 
 // ===== الأصناف =====
@@ -272,7 +272,7 @@ function openForm(){const f=$('nform');if(!f.hidden){f.hidden=true;return}f.hidd
 }
 
 // ===== العروض والأكواد =====
-const IDEAS=['خصم 20% على الحلا لين الخميس','اطلب قهوتين والثالثة علينا ☕','توصيل مجاني فوق 50 ريال','استخدم كود SURA10 وخذ خصم 10%'];
+const IDEAS=['خصم 20% على الحلا لين الخميس','قهوتين والثالثة علينا ☕','الجلسات الخارجية مفتوحة الليلة 🌙','احجز طاولتك قبل الزحمة'];
 function drawOffers(){const o=A.offer;$('oon').checked=!!o.on;$('otext').value=o.text||'';$('ountil').value=o.until||'';
   $('oideas').innerHTML=IDEAS.map(t=>`<button type="button">${esc(t)}</button>`).join('');prevO();drawCodes()}
 function prevO(){const o=A.offer;$('oprev').hidden=!(o.on&&o.text);$('oprev').textContent='🔥 '+(o.text||'')}
