@@ -101,7 +101,7 @@ select{border:1.5px solid var(--line);border-radius:10px;padding:5px 6px;backgro
 .sws button{width:34px;height:34px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
 .sws input[type=color]{width:38px;height:38px;border:0;background:none;padding:0}
 input[type=range]{width:100%;accent-color:var(--ink)}
-.staff [data-tab=items],.staff [data-tab=offers],.staff [data-tab=season],.staff #qrl{display:none!important}
+.staff [data-tab=items],.staff [data-tab=floor],.staff [data-tab=offers],.staff [data-tab=season],.staff #qrl{display:none!important}
 .reset{border:0;background:none;color:#c0392b;font-weight:600;margin:10px auto;display:block}
 @media(max-width:520px){.code{grid-template-columns:1fr 62px 34px;}.code .d{grid-column:1/3}.code .sw{grid-column:3;grid-row:2}}
 </style>
@@ -124,11 +124,12 @@ input[type=range]{width:100%;accent-color:var(--ink)}
 <header>
   <div class="hrow"><h1>لوحة سُرى</h1><a class="view" href="qr.html" target="_blank" id="qrl">🔳 الباركود</a><a class="view" href="./" target="_blank">الموقع ↗</a><button class="view" id="out" style="cursor:pointer">خروج</button></div>
   <div class="demo">نموذج تجريبي: التعديلات تبان على هذا الجهاز بس</div>
-  <nav class="tabs" id="tabs"><button data-tab="orders">🪑 الاستقبال</button><button data-tab="items" class="on">🍰 الأصناف</button><button data-tab="offers">🔥 العروض</button><button data-tab="season">🌙 الموسم</button></nav>
+  <nav class="tabs" id="tabs"><button data-tab="orders">🪑 الاستقبال</button><button data-tab="items" class="on">🍰 الأصناف</button><button data-tab="floor">🗺️ الجلسات</button><button data-tab="offers">🔥 العروض</button><button data-tab="season">🌙 الموسم</button></nav>
 </header>
 <main>
   <section id="items"></section>
 
+  <section id="floor" hidden></section>
   <section id="offers" hidden>
     <div class="card">
       <div class="line"><div><h2>شريط العرض</h2><div class="sub" style="margin:0">يطلع فوق الموقع لكل الزباين</div></div><label class="sw"><input type="checkbox" id="oon"><span></span></label></div>
@@ -172,6 +173,22 @@ input[type=range]{width:100%;accent-color:var(--ink)}
 </div>
 <div class="toast" id="toast">انحفظ ✓</div>
 
+<script src="floor.js"></script>
+<style>
+:root{--fr:#e9dcc6;--bz:#cfc6bb;--hd:#e8b9a0}
+.fwrap{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:6px;touch-action:none;user-select:none}
+.floor{width:100%;height:auto;display:block}.floor .room{stroke:var(--line);stroke-width:1.5}.floor .out{stroke:var(--line);stroke-width:1.5;stroke-dasharray:6 6}
+.floor .lb{fill:var(--mut);font-size:11px}.floor .tn{font-size:14px;font-weight:700;fill:var(--ink)}.floor .ts{font-size:10px;fill:var(--ink);opacity:.7}
+.floor .tb{cursor:grab}.floor .tb.me rect{stroke:var(--ink);stroke-width:3}.floor .tb.me text{fill:#fff}
+.frow{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.frow .add{margin:0;flex:1}
+.tedit{margin-top:12px;border:1.5px solid var(--acc);border-radius:16px;padding:12px;background:#fff}
+.tedit h3{margin:0 0 8px;font-size:15px}
+.tedit .r{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.stp{display:flex;align-items:center;gap:10px}.stp button{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--line);background:#fff;font-size:18px}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}.seg button{border:0;background:#fff;padding:5px 12px}.seg button.on{background:var(--ink);color:#fff}
+.delt{border:0;background:none;color:#c0392b;text-decoration:underline;margin-top:8px;padding:6px 0}
+</style>
 <script>
 const $=id=>document.getElementById(id), KEY='sura-admin', API='https://script.google.com/macros/s/AKfycbyOY4X0WPw_jp_a7Vjkqm9awXRnQpEfAxjTJIkdqD3T_6ihhSZJkKIrLvW88Jzegbqe/exec';
 const DEMO=()=>sessionStorage.getItem('sura-adm-demo')==='1';
@@ -207,16 +224,59 @@ async function start(){
   if(!DEMO())document.querySelector('.demo').textContent=ROLE==='staff'?'دخول الاستقبال: الحجوزات والطاولات بس':'متصل بنظامك ✓ التعديلات تبان عند كل الزباين';
   else if(ROLE==='staff')document.querySelector('.demo').textContent='تجربة · دخول الاستقبال: الحجوزات والطاولات بس';
   const want=new URLSearchParams(location.search).get('tab');if(ROLE==='staff'||!want){location.replace('host.html');return}
-  const tb=document.querySelector(`#tabs [data-tab="${want}"]`);if(tb)tb.click();
+  const tb=document.querySelector(`#tabs [data-tab="${want}"]`);if(tb)setTimeout(()=>tb.click());
   if(!DEMO()){try{const j=await(await fetch(API+'?action=cfg',{cache:'no-store'})).json();if(j.ok)A=norm(j.cfg)}catch(e){toast('ما قدرنا نجيب إعداداتك، تأكد من النت',true)}}
   else{try{A=norm(JSON.parse(localStorage.getItem(KEY)))}catch(e){}}
   try{const t=await(await fetch('index.html',{cache:'no-store'})).text();const a=t.indexOf('const menu=[')+11,b=t.indexOf('\n];',a)+2;menu=new Function('return '+t.slice(a,b))()}
   catch(e){$('items').innerHTML='<div class="card">ما قدرنا نقرأ المنيو. افتح اللوحة من رابط الموقع نفسه.</div>'}
-  drawItems();drawOffers();drawSeason();drawHero();
+  drawItems();drawOffers();drawSeason();drawHero();drawFloor();
 }
 // التبويبات
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.tab;if(t==='orders'){location.href='host.html';return}
-  document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));['items','offers','season'].forEach(id=>$(id).hidden=id!==t);history.replaceState(null,'','?tab='+t);scrollTo(0,0)};
+  document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));['items','offers','season','floor'].forEach(id=>$(id).hidden=id!==t);history.replaceState(null,'','?tab='+t);scrollTo(0,0)};
+
+// ===== الجلسات: خريطة الكافيه =====
+const ZP={in:'T',win:'W',fam:'F',out:'O'};let selT=null;
+function FL(){if(!A.floor||!Array.isArray(A.floor.tables))A.floor=JSON.parse(JSON.stringify(DEF_FLOOR));if(!A.floor.hours)A.floor.hours=DEF_FLOOR.hours.slice();return A.floor}
+const dims=(n,round)=>({w:n<=2?54:n<=4?64:n<=6?84:100,h:n<=2?40:n<=6?52:round?100:90});
+function hrs(v){let o='';for(let h=0;h<=24;h++)o+=`<option value="${h}" ${h===v?'selected':''}>${h===0||h===24?'12 الليل':h<12?h+' الصبح':h===12?'12 الظهر':(h-12)+(h<18?' العصر':' الليل')}</option>`;return o}
+function drawFloor(){const f=FL();applyFloor({floor:f});const t=f.tables.find(x=>x.id===selT);if(!t)selT=null;
+$('floor').innerHTML=`<div class="card"><h2>خريطة الجلسات</h2><div class="sub">اسحب أي طاولة لمكانها، واضغط عليها عشان تعدّل نوعها وعدد كراسيها. الزباين يشوفون نفس الخريطة وقت الحجز.</div>
+<div class="fwrap" id="fwrap">${floorSVG({tables:{}},null,selT)}</div>
+<div class="frow"><select id="nz" aria-label="نوع الجلسة">${ZONES.map(z=>`<option value="${z.id}">${z.icon} ${z.name}</option>`).join('')}</select><button class="add" id="addt">+ طاولة جديدة</button></div>
+${t?`<div class="tedit"><h3>طاولة ${esc(t.id)}</h3>
+<div class="r"><span>نوع الجلسة</span><select id="tz">${ZONES.map(z=>`<option value="${z.id}" ${z.id===t.zone?'selected':''}>${z.icon} ${z.name}</option>`).join('')}</select></div>
+<div class="r"><span>عدد الكراسي</span><div class="stp"><button id="tsm" aria-label="أقل">−</button><b>${t.seats}</b><button id="tsp" aria-label="أكثر">+</button></div></div>
+<div class="r"><span>الشكل</span><div class="seg"><button data-rd="0" class="${t.round?'':'on'}">مربعة</button><button data-rd="1" class="${t.round?'on':''}">دائرية</button></div></div>
+<button class="delt" id="tdel">حذف الطاولة</button></div>`:''}
+<div class="sub" style="margin:10px 0 0">عندكم ${f.tables.length} طاولات و${f.tables.reduce((a,x)=>a+x.seats,0)} كرسي.</div></div>
+<div class="card"><h2>الحجز والانتظار</h2>
+<label class="fl"><span>متوسط مدة الجلسة (بالدقايق)</span><input class="in" type="number" id="favg" min="10" max="240" step="5" value="${f.avg||40}"></label>
+<div class="sub" style="margin:4px 0 0">منه نحسب للزبون "تقريبًا كم دقيقة" ينتظر.</div>
+<label class="fl"><span>الحجز بموعد من</span><select id="fh0">${hrs(f.hours[0])}</select></label>
+<label class="fl"><span>لين</span><select id="fh1">${hrs(f.hours[1])}</select></label>
+<button class="delt" id="freset" style="color:var(--mut)">رجّع الخريطة الافتراضية</button></div>`;
+bindFloor()}
+function bindFloor(){const f=FL(),svg=$('fwrap').querySelector('svg');
+const sp=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())};
+let drag=null;
+svg.addEventListener('pointerdown',e=>{const g=e.target.closest('.tb');if(!g)return;const t=f.tables.find(x=>x.id===g.dataset.t);if(!t)return;const p=sp(e);drag={t,g,dx:p.x-t.x,dy:p.y-t.y,moved:false};svg.setPointerCapture(e.pointerId);e.preventDefault()});
+svg.addEventListener('pointermove',e=>{if(!drag)return;const p=sp(e),t=drag.t;const nx=Math.round(Math.min(356-t.w,Math.max(4,p.x-drag.dx))/2)*2,ny=Math.round(Math.min(436-t.h,Math.max(4,p.y-drag.dy))/2)*2;
+if(Math.abs(nx-t.x)+Math.abs(ny-t.y)<2)return;drag.moved=true;const ox=nx-t.x,oy=ny-t.y;t.x=nx;t.y=ny;
+drag.g.querySelectorAll('rect,text').forEach(el=>{el.setAttribute('x',+el.getAttribute('x')+ox);el.setAttribute('y',+el.getAttribute('y')+oy)})});
+svg.addEventListener('pointerup',()=>{if(!drag)return;const d=drag;drag=null;selT=d.t.id;if(d.moved)save('انحفظت الخريطة ✓');drawFloor()});
+$('addt').onclick=()=>{const z=$('nz').value,pre=ZP[z];let n=1;while(f.tables.some(x=>x.id===pre+n))n++;const d=dims(4,1);
+let spot=null;for(let y=40;y<=380&&!spot;y+=60)for(let x=20;x<=280&&!spot;x+=70){if(!f.tables.some(o=>x<o.x+o.w+8&&x+d.w+8>o.x&&y<o.y+o.h+8&&y+d.h+8>o.y))spot={x,y}}
+spot=spot||{x:20,y:20};f.tables.push({id:pre+n,zone:z,seats:4,round:1,...d,...spot});selT=pre+n;save('انضافت طاولة ✓');drawFloor()};
+const t=f.tables.find(x=>x.id===selT);if(t){
+$('tz').onchange=e=>{t.zone=e.target.value;save();drawFloor()};
+const seats=n=>{t.seats=Math.min(20,Math.max(1,n));Object.assign(t,dims(t.seats,t.round));t.x=Math.min(t.x,356-t.w);t.y=Math.min(t.y,436-t.h);save();drawFloor()};
+$('tsm').onclick=()=>seats(t.seats-1);$('tsp').onclick=()=>seats(t.seats+1);
+document.querySelectorAll('[data-rd]').forEach(b=>b.onclick=()=>{t.round=+b.dataset.rd;save();drawFloor()});
+$('tdel').onclick=()=>{if(f.tables.length<2)return toast('لازم تبقى طاولة وحدة على الأقل',true);if(!confirm('تحذف طاولة '+t.id+'؟'))return;f.tables=f.tables.filter(x=>x!==t);selT=null;save('انحذفت الطاولة ✓');drawFloor()}}
+$('favg').onchange=e=>{f.avg=Math.min(240,Math.max(10,+e.target.value||40));save()};
+$('fh0').onchange=$('fh1').onchange=()=>{const a=+$('fh0').value,b=+$('fh1').value;if(a>=b)return toast('وقت البداية لازم يكون قبل النهاية',true);f.hours=[a,b];save()};
+$('freset').onclick=()=>{if(!confirm('ترجّع الخريطة الافتراضية؟ بتنمسح تعديلاتك عليها'))return;A.floor=JSON.parse(JSON.stringify(DEF_FLOOR));selT=null;save('رجعت الافتراضية ✓');drawFloor()}}
 
 // ===== الأصناف =====
 function tagOf(i){const v=A.items[i]||{};if(v.tag)return v.tag;const t=menu[i].t;return !t?'none':t[0].includes('جديد')?'new':'top'}
@@ -312,7 +372,7 @@ $('hbold').onchange=()=>{hx().bold=$('hbold').checked;prevH();save()};
 $('hreset').onclick=()=>{A.hero={};drawHero();save('رجعت العبارة للأصل ✓')};
 $('closed').onchange=()=>{A.closed=$('closed').checked;save(A.closed?'الموقع: مغلق اليوم ✓':'الموقع: مفتوح ✓')};
 $('cmsg').oninput=()=>{A.closedMsg=$('cmsg').value.trim()||undefined;save()};
-$('reset').onclick=()=>{if(!confirm('ترجّع كل الإعدادات للأصل؟'))return;A=norm({});if(DEMO())localStorage.removeItem(KEY);drawItems();drawOffers();drawSeason();drawHero();save('رجعت الإعدادات للأصل ✓')};
+$('reset').onclick=()=>{if(!confirm('ترجّع كل الإعدادات للأصل؟'))return;A=norm({});if(DEMO())localStorage.removeItem(KEY);drawItems();drawOffers();drawSeason();drawHero();drawFloor();save('رجعت الإعدادات للأصل ✓')};
 </script>
 </body>
 </html>

@@ -51,7 +51,7 @@ h4{margin:0 0 10px;font-weight:600;font-size:15px}
 .floor .ctr{fill:var(--deep)}.floor .lb2{fill:#fff;font-size:11px}
 .floor .lb{fill:var(--mut);font-size:12px}
 .floor .tn{font-size:14px;font-weight:600;fill:var(--ink)}.floor .ts{font-size:10px;fill:var(--ink);opacity:.7}
-.floor .tb{transition:opacity .3s}.floor .tb.dim{opacity:.25}
+.floor .tb{transition:opacity .3s}.floor .tb.dim,.floor .area.dim{opacity:.25}
 .floor .tb.me rect{animation:me 1.2s infinite}.floor .tb.me text{fill:#fff}
 @keyframes me{50%{opacity:.55}}
 .legend{display:flex;gap:14px;justify-content:center;font-size:13px;color:var(--mut);margin-top:8px;flex-wrap:wrap}
@@ -190,6 +190,8 @@ const was=JSON.stringify(D);D=qLoad();if(JSON.stringify(D)===was)return;if(tno)t
 addEventListener('storage',e=>{if(e.key===QLS)refresh()});setInterval(refresh,4000);
 try{const m=localStorage.getItem('sura-mode');if(m)document.documentElement.dataset.mode=m}catch(e){}
 tno?ticket():form();refresh();
+// خريطة المحل وإعداداته من النظام
+if(Q_API)qGet({action:'cfg'}).then(j=>{if(!j.ok)return;try{if(localStorage.getItem('sura-admin-demo')!=='1')localStorage.setItem('sura-cfg',JSON.stringify(j.cfg))}catch(e){}applyFloor(cachedCfg());tno?ticket():form()}).catch(()=>{});
 }
 </script>
 </body>

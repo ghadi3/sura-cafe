@@ -11,8 +11,8 @@ const ZONES = [
   { id: 'out', name: 'خارجي', icon: '🌙', desc: 'جلسات الحوش' }
 ];
 
-// خريطة الطاولات (إحداثيات داخل رسمة 360×440)
-const TABLES = [
+// خريطة الطاولات (إحداثيات داخل رسمة 360×440). المالك يعدّلها من لوحة سُرى ← الجلسات
+let TABLES = [
   { id: 'W1', zone: 'win', seats: 2, x: 30, y: 44, w: 54, h: 40 },
   { id: 'W2', zone: 'win', seats: 2, x: 104, y: 44, w: 54, h: 40 },
   { id: 'W3', zone: 'win', seats: 2, x: 178, y: 44, w: 54, h: 40 },
@@ -28,9 +28,19 @@ const TABLES = [
 ];
 
 // متوسط مدة الجلسة بالدقايق، ومنه نقدّر الانتظار
-const AVG_MIN = 40;
+let AVG_MIN = 40;
 // أوقات الحجز بموعد
-const BOOK_HOURS = [16, 23]; // من 4 العصر لين 11 الليل، كل نص ساعة
+let BOOK_HOURS = [16, 23]; // من 4 العصر لين 11 الليل، كل نص ساعة
+
+const DEF_FLOOR = { tables: JSON.parse(JSON.stringify(TABLES)), avg: AVG_MIN, hours: BOOK_HOURS.slice() };
+// إعدادات الجلسات من لوحة سُرى (لو المالك عدّلها)
+function applyFloor(c) {
+  const f = c && c.floor; if (!f) return;
+  if (Array.isArray(f.tables) && f.tables.length) TABLES = f.tables.filter(t => t && t.id && zoneOf(t.zone)).map(t => ({ id: String(t.id).slice(0, 4), zone: t.zone, seats: Math.min(20, Math.max(1, +t.seats || 2)), x: +t.x || 0, y: +t.y || 0, w: +t.w || 60, h: +t.h || 48, round: t.round ? 1 : 0 }));
+  if (+f.avg >= 10 && +f.avg <= 240) AVG_MIN = +f.avg;
+  if (Array.isArray(f.hours) && f.hours[0] < f.hours[1]) BOOK_HOURS = [Math.max(0, +f.hours[0]), Math.min(24, +f.hours[1])];
+}
+function cachedCfg() { try { return JSON.parse(localStorage.getItem(localStorage.getItem('sura-admin-demo') === '1' ? 'sura-admin' : 'sura-cfg')) || {}; } catch (e) { return {}; } }
 
 const Q_ST = ['ينتظر', 'جاهزة', 'جلس', 'انتهى', 'ملغي', 'لم يحضر'];
 const zoneOf = id => ZONES.find(z => z.id === id);
@@ -76,21 +86,23 @@ function bookFree(D, zone, size, date, time) {
   return fit - bookedAt(D, zone, date, time);
 }
 
-// رسم الخريطة: hi = نوع الجلسة المختار، mine = طاولتك
+// رسم الخريطة: hi = نوع الجلسة المختار، mine = طاولتك أو الطاولة المختارة
+// كل نوع جلسة ينرسم له مكان حول طاولاته تلقائيًا، فالمالك يحرك الطاولات بس
+const ZONE_BG = { in: 'var(--zin,#a8875a14)', win: 'var(--zwin,#7fb2d61f)', fam: 'var(--zfam,#b5637e14)', out: 'var(--zout,#2f6b4f14)' };
 function floorSVG(D, hi, mine) {
   const col = { free: 'var(--fr)', busy: 'var(--bz)', held: 'var(--hd)' };
+  const areas = ZONES.map(z => {
+    const ts = TABLES.filter(t => t.zone === z.id); if (!ts.length) return '';
+    const x1 = Math.max(4, Math.min(...ts.map(t => t.x)) - 12), y1 = Math.max(4, Math.min(...ts.map(t => t.y)) - 26), x2 = Math.min(356, Math.max(...ts.map(t => t.x + t.w)) + 12), y2 = Math.min(436, Math.max(...ts.map(t => t.y + t.h)) + 12);
+    return `<g class="area${!hi || hi === z.id ? '' : ' dim'}"><rect x="${x1}" y="${y1}" width="${x2 - x1}" height="${y2 - y1}" rx="14" fill="${ZONE_BG[z.id]}" class="${z.id === 'out' ? 'out' : 'room'}"/><text x="${x2 - 10}" y="${y1 + 16}" direction="rtl" text-anchor="start" class="lb">${z.icon} ${z.name}</text></g>`;
+  }).join('');
   const tb = TABLES.map(t => {
     const st = tblSt(D, t.id), on = !hi || t.zone === hi, me = t.id === mine;
-    const r = t.round ? 18 : 8;
+    const r = t.round ? Math.min(t.w, t.h) / 2.6 : 8;
     return `<g class="tb${on ? '' : ' dim'}${me ? ' me' : ''}" data-t="${t.id}"><rect x="${t.x}" y="${t.y}" width="${t.w}" height="${t.h}" rx="${r}" fill="${me ? 'var(--acc)' : col[st]}"/>
 <text x="${t.x + t.w / 2}" y="${t.y + t.h / 2 - 3}" text-anchor="middle" class="tn">${t.id}</text><text x="${t.x + t.w / 2}" y="${t.y + t.h / 2 + 13}" text-anchor="middle" class="ts">${t.seats} أشخاص</text></g>`;
   }).join('');
-  return `<svg viewBox="0 0 360 440" class="floor" role="img" aria-label="خريطة جلسات الكافيه">
-<rect x="6" y="6" width="348" height="296" rx="16" class="room"/>
-<line x1="24" y1="20" x2="236" y2="20" class="win"/><text x="130" y="36" text-anchor="middle" class="lb">الشباك</text>
-<rect x="250" y="40" width="96" height="242" rx="10" class="famw"/><text x="298" y="296" text-anchor="middle" class="lb">غرف عائلية</text>
-<rect x="30" y="276" width="110" height="18" rx="6" class="ctr"/><text x="85" y="289" text-anchor="middle" class="lb2">الكاونتر</text>
-<text x="200" y="290" text-anchor="middle" class="lb">⬆ المدخل</text>
-<rect x="6" y="316" width="348" height="118" rx="16" class="out"/><text x="180" y="428" text-anchor="middle" class="lb">الجلسات الخارجية</text>
-${tb}</svg>`;
+  return `<svg viewBox="0 0 360 440" class="floor" role="img" aria-label="خريطة جلسات الكافيه">${areas}${tb}</svg>`;
 }
+
+applyFloor(cachedCfg());

@@ -1,4 +1,4 @@
-// نظام سُرى - الإصدار 4
+// نظام سُرى - الإصدار 4.1
 // حجز الطاولات + الطابور + شاشة الاستقبال + لوحة سُرى (الإعدادات والصور)
 // السكربت يعرف شيته لحاله (الشيت اللي فتحته منه)
 
@@ -10,8 +10,8 @@ var STAFF_PIN = "";   // رمز الاستقبال: الطابور والحجو�
 var DEMO_PIN = "";
 
 // ===== إعدادات المحل =====
-// الطاولات: الرقم ونوع الجلسة وعدد الكراسي (لازم تطابق floor.js في الموقع)
-var TABLES = [["W1","win",2],["W2","win",2],["W3","win",2],["T1","in",4],["T2","in",4],["T3","in",4],["T4","in",6],
+// الطاولات الافتراضية: الرقم ونوع الجلسة وعدد الكراسي. لو المالك عدّل الخريطة من لوحة سُرى، تنقرا من الإعدادات
+var DEF_TABLES = [["W1","win",2],["W2","win",2],["W3","win",2],["T1","in",4],["T2","in",4],["T3","in",4],["T4","in",6],
   ["F1","fam",6],["F2","fam",8],["O1","out",4],["O2","out",4],["O3","out",6]];
 var KIND = { q: "طابور", b: "حجز" };
 var ZONE = { "in": "داخلي", win: "بجنب الشباك", fam: "عائلي", out: "خارجي" };
@@ -21,8 +21,10 @@ var STS = ["ينتظر", "مؤكد", "جاهزة", "جلس", "انتهى", "مل
 function ss() { return SpreadsheetApp.getActiveSpreadsheet(); }
 function named(n) { return ss().getSheetByName(n) || ss().insertSheet(n); }
 function qs() { var s = named("الطابور والحجوزات"); if (s.getLastRow() === 0) { s.appendRow(HEAD); s.setFrozenRows(1); } return s; }
-function ts() { var s = named("الطاولات"); if (s.getLastRow() === 0) { s.appendRow(["الطاولة", "الحالة"]); TABLES.forEach(function (t) { s.appendRow([t[0], "فاضية"]); }); } return s; }
+function ts() { var s = named("الطاولات"); if (s.getLastRow() === 0) { s.appendRow(["الطاولة", "الحالة"]); TBL().forEach(function (t) { s.appendRow([t[0], "فاضية"]); }); } return s; }
 function cfgSheet() { return named("إعدادات اللوحة"); }
+function cfg() { try { return JSON.parse(String(cfgSheet().getRange("A1").getValue() || "{}")); } catch (x) { return {}; } }
+function TBL() { var f = cfg().floor; if (f && f.tables && f.tables.length) return f.tables.map(function (t) { return [String(t.id), String(t.zone), Number(t.seats) || 2]; }); return DEF_TABLES; }
 function out(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 function clean(v, n) { var s = String(v == null ? "" : v).slice(0, n || 200); if (/^[=+\-@]/.test(s)) s = "'" + s; return s; }
 function txt(v) { return v instanceof Date ? Utilities.formatDate(v, ss().getSpreadsheetTimeZone(), "yyyy-MM-dd") : String(v == null ? "" : v).replace(/^'/, ""); }
@@ -59,7 +61,9 @@ function tables() {
 function setTable(id, st) {
   if (!id) return;
   var s = ts(), v = s.getRange(2, 1, s.getLastRow() - 1, 1).getValues();
-  for (var i = 0; i < v.length; i++) if (v[i][0] === id) { s.getRange(i + 2, 2).setValue(st === "busy" ? "مشغولة" : st === "held" ? "محجوزة" : "فاضية"); return; }
+  var val = st === "busy" ? "مشغولة" : st === "held" ? "محجوزة" : "فاضية";
+  for (var i = 0; i < v.length; i++) if (v[i][0] === id) { s.getRange(i + 2, 2).setValue(val); return; }
+  s.appendRow([id, val]); // طاولة جديدة من الخريطة
 }
 function active(e) { return ["ينتظر", "مؤكد", "جاهزة", "جلس"].indexOf(e.st) >= 0 && e.date >= today(-1); }
 // نسخة عامة بدون اسم ولا جوال: تكفي لحساب "كم قبلك" والأوقات المحجوزة
@@ -71,11 +75,7 @@ function doGet(e) {
   var p = (e && e.parameter) || {}, a = p.action || "";
   if (!a) return ContentService.createTextOutput("نظام سُرى شغال ✓ v4");
 
-  if (a === "cfg") {
-    var c = String(cfgSheet().getRange("A1").getValue() || "{}"), cfg = {};
-    try { cfg = JSON.parse(c); } catch (x) {}
-    return out({ ok: true, cfg: cfg });
-  }
+  if (a === "cfg") return out({ ok: true, cfg: cfg() });
   // صفحة الحجز: الانتظار الحين والطاولات (بدون أسماء)
   if (a === "live") return out({ ok: true, list: all().filter(active).map(pub), tables: tables() });
   // تذكرة الزبون: برقمه وآخر 4 أرقام من جواله
@@ -134,7 +134,7 @@ function doPost(e) {
       if (x.kind === "b") {
         if (!/^\d{4}-\d\d-\d\d$/.test(date) || !/^\d\d:\d\d$/.test(time) || date < today(0)) return out({ ok: false, err: "bad" });
         var mm = function (s) { return +s.slice(0, 2) * 60 + +s.slice(3); };
-        var fit = TABLES.filter(function (t) { return t[1] === x.zone && t[2] >= x.size; }).length;
+        var fit = TBL().filter(function (t) { return t[1] === x.zone && t[2] >= x.size; }).length;
         var used = L.filter(function (o) { return o.kind === "b" && o.zone === x.zone && o.date === date && ["ملغي", "لم يحضر", "انتهى"].indexOf(o.st) < 0 && Math.abs(mm(o.time) - mm(time)) < 90; }).length;
         if (used >= fit) return out({ ok: false, err: "full" });
       }
